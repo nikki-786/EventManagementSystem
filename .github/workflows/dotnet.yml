@@ -1,0 +1,27 @@
+
+name: .NET Build
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore ./EventManagementSystem.Web/EventManagementSystem.Web.csproj
+
+      - name: Build project
+        run: dotnet build ./EventManagementSystem.Web/EventManagementSystem.Web.csproj --configuration Release --no-restore
