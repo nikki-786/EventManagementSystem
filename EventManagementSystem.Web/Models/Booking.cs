@@ -18,5 +18,7 @@ namespace EventManagementSystem.Web.Models
 
         [Required]
         public string Status { get; set; } = "Confirmed";
+
+        public Event? Event { get; set; }
     }
 }

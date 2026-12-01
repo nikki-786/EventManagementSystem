@@ -1,0 +1,24 @@
+
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<section class="container py-5 text-center">
+    <div class="card border-0 shadow-sm rounded-4 p-5">
+        <h1 class="display-4 text-danger fw-bold">403</h1>
+
+        <h2 class="fw-bold mt-3">Access Denied</h2>
+
+        <p class="text-secondary mt-2">
+            Sorry, you don't have permission to access this page.
+        </p>
+
+        <div class="mt-4">
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-primary rounded-pill px-4">
+                Return to Home
+            </a>
+        </div>
+    </div>
+</section>

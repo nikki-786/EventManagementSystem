@@ -1,0 +1,56 @@
+
+@{
+    ViewData["Title"] = "Participant Dashboard";
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <h2 class="fw-bold">Participant Dashboard</h2>
+        <p class="text-secondary">
+            Welcome to EventHub! Manage your event activities here.
+        </p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h6 class="text-secondary">My Total Bookings</h6>
+                <h2 class="fw-bold text-primary">
+                    @ViewBag.TotalBookings
+                </h2>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h6 class="text-secondary">Account Status</h6>
+                <h2 class="fw-bold text-success">Active</h2>
+            </div>
+        </div>
+    </div>
+
+    
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <h4 class="fw-bold">Explore Events</h4>
+
+    <p class="text-secondary">
+        Discover upcoming events, reserve your place and manage your registrations.
+    </p>
+
+    <div class="d-flex flex-wrap gap-3">
+        <a asp-controller="Home"
+           asp-action="Index"
+           asp-fragment="events"
+           class="btn btn-primary rounded-pill px-4">
+            Explore Events
+        </a>
+
+        <a asp-controller="Bookings"
+           asp-action="MyBookings"
+           class="btn btn-outline-primary rounded-pill px-4">
+            My Bookings
+        </a>
+    </div>
+</div>
+
+</div>

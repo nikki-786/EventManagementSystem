@@ -1,0 +1,127 @@
+
+@model List<EventManagementSystem.Web.Models.Booking>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <h2 class="fw-bold">My Bookings</h2>
+        <p class="text-secondary">
+            View and manage your event registrations.
+        </p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="p-3">Event Name</th>
+                            <th>Date</th>
+                            <th>Venue</th>
+                            <th>Booking Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var booking in Model)
+                        {
+                            <tr>
+                                <td class="p-3 fw-semibold">
+                                    @(booking.Event?.Title ?? "Event unavailable")
+                                </td>
+
+                                <td>
+                                    @(booking.Event?.EventDate.ToString("dd MMM yyyy") ?? "N/A")
+                                </td>
+
+                                <td>
+                                    @(booking.Event?.Venue ?? "N/A")
+                                </td>
+
+                                <td>
+                                    @booking.BookingDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td>
+                                    @if (booking.Status == "Confirmed")
+                                    {
+                                        <span class="badge bg-success">
+                                            Confirmed
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            @booking.Status
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (booking.Status == "Confirmed")
+                                    {
+                                        <form asp-controller="Bookings"
+                                              asp-action="Cancel"
+                                              asp-route-id="@booking.BookingId"
+                                              method="post">
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Cancel Booking
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-secondary">
+                                            No action
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <h5 class="fw-bold">No bookings yet!</h5>
+
+            <p class="text-secondary">
+                You haven't registered for any events.
+            </p>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               asp-fragment="events"
+               class="btn btn-primary rounded-pill px-4 mx-auto">
+                Explore Events
+            </a>
+        </div>
+    }
+</div>

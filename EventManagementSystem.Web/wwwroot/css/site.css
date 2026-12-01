@@ -1,31 +1,89 @@
-html {
-  font-size: 14px;
-}
 
-@media (min-width: 768px) {
-  html {
+html {
     font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    scroll-behavior: smooth;
+    min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #ffffff;
+    color: #212529;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.min-vh-75 {
+    min-height: 75vh;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.hero-section {
+    background: linear-gradient(135deg, #f0f5ff, #ffffff);
+    padding: 30px 0;
+}
+
+.hero-section h1 {
+    line-height: 1.2;
+}
+
+.hero-card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 55px 30px;
+    max-width: 380px;
+    margin: auto;
+}
+
+.hero-icon {
+    font-size: 90px;
+}
+
+.event-card {
+    border-radius: 18px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.event-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1) !important;
+}
+
+.event-icon {
+    font-size: 55px;
+    padding: 30px;
+    text-align: center;
+    border-radius: 18px 18px 0 0;
+}
+
+.about-section {
+    background-color: #f7f9fc;
+}
+
+.navbar-brand {
+    letter-spacing: -1px;
+}
+
+.nav-link {
+    transition: color 0.2s ease;
+}
+
+.nav-link:hover {
+    color: #0d6efd !important;
+}
+
+footer {
+    margin-top: 0 !important;
+}
+
+@media (max-width: 767px) {
+    .hero-section {
+        padding: 20px 0;
+    }
+
+    .hero-section h1 {
+        font-size: 2.5rem;
+    }
+
+    .hero-card {
+        padding: 35px 20px;
+    }
 }

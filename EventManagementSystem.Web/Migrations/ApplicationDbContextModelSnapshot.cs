@@ -38,6 +38,8 @@ namespace EventManagementSystem.Web.Migrations
 
                     b.HasKey("BookingId");
 
+                    b.HasIndex("EventId");
+
                     b.ToTable("Bookings");
                 });
 
@@ -109,6 +111,17 @@ namespace EventManagementSystem.Web.Migrations
                     b.HasKey("UserId");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("EventManagementSystem.Web.Models.Booking", b =>
+                {
+                    b.HasOne("EventManagementSystem.Web.Models.Event", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Event");
                 });
 #pragma warning restore 612, 618
         }

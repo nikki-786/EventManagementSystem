@@ -1,0 +1,116 @@
+
+@model List<EventManagementSystem.Web.Models.Event>
+
+@{
+    ViewData["Title"] = "Manage Events";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Manage Events</h2>
+            <p class="text-secondary mb-0">
+                Create, update and publish your events.
+            </p>
+        </div>
+
+        <a asp-controller="Events"
+           asp-action="Create"
+           class="btn btn-primary rounded-pill px-4">
+            + Create Event
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Event</th>
+                            <th>Date</th>
+                            <th>Venue</th>
+                            <th>Seats</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var eventItem in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@eventItem.Title</strong>
+                                </td>
+                                <td>
+                                    @eventItem.EventDate.ToString("dd MMM yyyy")
+                                </td>
+                                <td>@eventItem.Venue</td>
+                                <td>
+                                    @eventItem.BookedSeats / @eventItem.Capacity
+                                </td>
+                                <td>
+                                    @if (eventItem.Status == "Published")
+                                    {
+                                        <span class="badge bg-success">Published</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Draft</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-controller="Events"
+                                       asp-action="Edit"
+                                       asp-route-id="@eventItem.EventId"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Edit
+                                    </a>
+
+                                    @if (eventItem.Status != "Published")
+                                    {
+                                        <form asp-controller="Events"
+                                              asp-action="Publish"
+                                              asp-route-id="@eventItem.EventId"
+                                              method="post"
+                                              class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-success">
+                                                Publish
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <h5>No events created yet.</h5>
+            <p class="text-secondary">
+                Start by creating your first event.
+            </p>
+        </div>
+    }
+</div>

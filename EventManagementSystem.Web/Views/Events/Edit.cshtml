@@ -1,0 +1,108 @@
+
+@model EventManagementSystem.Web.DTOs.CreateEventRequest
+
+@{
+    ViewData["Title"] = "Edit Event";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="fw-bold mb-2">Edit Event</h2>
+                    <p class="text-secondary mb-4">
+                        Update the event details below.
+                    </p>
+
+                    <form asp-controller="Events"
+                          asp-action="Edit"
+                          asp-route-id="@ViewBag.EventId"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Title"
+                                   class="form-label fw-semibold">
+                                Event Title
+                            </label>
+                            <input asp-for="Title"
+                                   class="form-control form-control-lg" />
+                            <span asp-validation-for="Title"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description"
+                                   class="form-label fw-semibold">
+                                Description
+                            </label>
+                            <textarea asp-for="Description"
+                                      class="form-control"
+                                      rows="4"></textarea>
+                            <span asp-validation-for="Description"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="EventDate"
+                                   class="form-label fw-semibold">
+                                Event Date and Time
+                            </label>
+                            <input asp-for="EventDate"
+                                   type="datetime-local"
+                                   class="form-control form-control-lg" />
+                            <span asp-validation-for="EventDate"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Venue"
+                                   class="form-label fw-semibold">
+                                Venue
+                            </label>
+                            <input asp-for="Venue"
+                                   class="form-control form-control-lg" />
+                            <span asp-validation-for="Venue"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Capacity"
+                                   class="form-label fw-semibold">
+                                Total Seats
+                            </label>
+                            <input asp-for="Capacity"
+                                   type="number"
+                                   min="1"
+                                   class="form-control form-control-lg" />
+                            <span asp-validation-for="Capacity"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit"
+                                    class="btn btn-primary btn-lg rounded-pill px-4">
+                                Save Changes
+                            </button>
+
+                            <a asp-controller="Events"
+                               asp-action="Manage"
+                               class="btn btn-outline-secondary btn-lg rounded-pill px-4">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,64 @@
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <h2 class="fw-bold">Super Admin Dashboard</h2>
+        <p class="text-secondary">
+            Welcome to your EventHub administration panel.
+        </p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h6 class="text-secondary">Total Users</h6>
+                <h2 class="fw-bold text-primary">@ViewBag.TotalUsers</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h6 class="text-secondary">Total Events</h6>
+                <h2 class="fw-bold text-success">@ViewBag.TotalEvents</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h6 class="text-secondary">Total Bookings</h6>
+                <h2 class="fw-bold text-warning">@ViewBag.TotalBookings</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h6 class="text-secondary">Published Events</h6>
+                <h2 class="fw-bold text-info">@ViewBag.PublishedEvents</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+    <h4 class="fw-bold">Administration</h4>
+    <p class="text-secondary">
+        Monitor users, events and bookings from one place.
+    </p>
+
+    <div class="d-flex flex-wrap gap-3 mt-3">
+        <a asp-controller="Events"
+           asp-action="Manage"
+           class="btn btn-primary rounded-pill px-4">
+            Manage All Events
+        </a>
+
+        <a asp-controller="Events"
+           asp-action="Create"
+           class="btn btn-outline-primary rounded-pill px-4">
+            + Create New Event
+        </a>
+    </div>
+    </div>
+</div>
