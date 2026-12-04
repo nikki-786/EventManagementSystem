@@ -87,3 +87,264 @@ footer {
         padding: 35px 20px;
     }
 }
+
+
+/* ================================
+   EVENTHUB HOMEPAGE DESIGN
+================================ */
+
+.home-hero {
+    background: linear-gradient(120deg, #eef2ff, #f8faff, #ffffff);
+    padding: 75px 0;
+    overflow: hidden;
+}
+
+.hero-label,
+.section-label {
+    color: #635bdb;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.hero-title {
+    color: #172033;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -2px;
+}
+
+.hero-title span {
+    color: #635bdb;
+}
+
+.hero-description {
+    color: #647084;
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 550px;
+}
+
+.hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin-top: 35px;
+}
+
+.hero-trust div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hero-trust strong {
+    color: #202b43;
+    font-size: 17px;
+}
+
+.hero-trust span {
+    color: #7b8495;
+    font-size: 13px;
+}
+
+.hero-image-wrapper {
+    position: relative;
+    padding: 15px;
+}
+
+.hero-image {
+    width: 100%;
+    height: 390px;
+    object-fit: cover;
+    border-radius: 25px;
+    box-shadow: 0 22px 55px rgba(31, 41, 80, 0.16);
+}
+
+.hero-floating-card {
+    position: absolute;
+    left: -5px;
+    bottom: 35px;
+    background: #ffffff;
+    padding: 17px 22px;
+    border-radius: 15px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+}
+
+/* EVENTS SECTION */
+
+.section-heading {
+    color: #172033;
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.event-search {
+    width: 100%;
+    max-width: 330px;
+    padding: 12px 17px;
+    border: 1px solid #e0e5ef;
+    border-radius: 12px;
+    outline: none;
+    font-size: 14px;
+}
+
+.event-search:focus {
+    border-color: #635bdb;
+    box-shadow: 0 0 0 3px rgba(99, 91, 219, 0.12);
+}
+
+.event-search-item[hidden] {
+    display: none !important;
+}
+
+.event-card-modern {
+    height: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #edf0f5;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(25, 35, 65, 0.05);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.event-card-modern:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 35px rgba(25, 35, 65, 0.12);
+}
+
+.event-image-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.event-image {
+    display: block;
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.event-card-modern:hover .event-image {
+    transform: scale(1.04);
+}
+
+.event-status {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 6px 12px;
+    border-radius: 30px;
+    background: #ffffff;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.event-content {
+    padding: 22px;
+}
+
+.event-date {
+    color: #635bdb;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.event-description {
+    color: #778195;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.event-information {
+    color: #667085;
+    font-size: 13px;
+}
+
+.event-action {
+    margin-top: 18px;
+}
+
+/* EMPTY EVENTS */
+
+.empty-events {
+    padding: 55px 20px;
+    text-align: center;
+    background: #f8f9fd;
+    border: 1px dashed #d9deeb;
+    border-radius: 20px;
+}
+
+.empty-events-icon {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+/* WHY EVENTHUB */
+
+.why-eventhub {
+    background: #f7f8fc;
+    padding: 75px 0;
+}
+
+.feature-card {
+    height: 100%;
+    padding: 30px 24px;
+    background: #ffffff;
+    border: 1px solid #edf0f5;
+    border-radius: 18px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(25, 35, 65, 0.08);
+}
+
+.feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    margin-bottom: 18px;
+    border-radius: 15px;
+    background: #eeedff;
+    color: #635bdb;
+    font-size: 25px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 767px) {
+    .home-hero {
+        padding: 45px 0;
+    }
+
+    .hero-title {
+        font-size: 2.6rem;
+        letter-spacing: -1px;
+    }
+
+    .hero-image {
+        height: 270px;
+    }
+
+    .hero-floating-card {
+        left: 15px;
+        bottom: 25px;
+    }
+
+    .section-heading {
+        font-size: 1.8rem;
+    }
+
+    .why-eventhub {
+        padding: 50px 0;
+    }
+}
