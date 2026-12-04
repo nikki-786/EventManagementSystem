@@ -1,4 +1,3 @@
-
 using System.Security.Claims;
 using EventManagementSystem.Web.Data;
 using EventManagementSystem.Web.Models;
@@ -21,38 +20,44 @@ namespace EventManagementSystem.Web.Controllers
         }
 
         // POST: api/booking/1
-        // Register for an event
         [HttpPost("{eventId}")]
         public async Task<IActionResult> BookEvent(int eventId)
         {
-            var userIdValue = User.FindFirstValue(
-                ClaimTypes.NameIdentifier);
+            var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (!int.TryParse(userIdValue, out int userId))
                 return Unauthorized();
 
-            await using var transaction =
-                await _context.Database.BeginTransactionAsync();
-
-            var existingEvent = await _context.Events
+            var eventInfo = await _context.Events
+                .AsNoTracking()
                 .FirstOrDefaultAsync(e => e.EventId == eventId);
 
-            if (existingEvent == null)
+            if (eventInfo == null)
                 return NotFound(new { message = "Event not found." });
 
-            if (existingEvent.Status != "Published")
+            if (eventInfo.Status != "Published")
                 return BadRequest(new { message = "This event is not available for booking." });
 
-            var existingBooking = await _context.Bookings
-                .AnyAsync(b => b.EventId == eventId &&
-                               b.UserId == userId &&
-                               b.Status == "Confirmed");
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            if (existingBooking)
-                return Conflict(new { message = "You have already booked this event." });
+            // Atomic seat reservation: only succeeds if a seat is still free.
+            // This also takes the database write lock, so the checks below are safe.
+            var seatTaken = await _context.Events
+                .Where(e => e.EventId == eventId
+                         && e.Status == "Published"
+                         && e.BookedSeats < e.Capacity)
+                .ExecuteUpdateAsync(s => s.SetProperty(e => e.BookedSeats, e => e.BookedSeats + 1));
 
-            if (existingEvent.BookedSeats >= existingEvent.Capacity)
+            if (seatTaken == 0)
                 return BadRequest(new { message = "Event is fully booked." });
+
+            var alreadyBooked = await _context.Bookings
+                .AnyAsync(b => b.EventId == eventId
+                            && b.UserId == userId
+                            && b.Status == "Confirmed");
+
+            if (alreadyBooked)
+                return Conflict(new { message = "You have already booked this event." });
 
             var booking = new Booking
             {
@@ -62,12 +67,15 @@ namespace EventManagementSystem.Web.Controllers
                 Status = "Confirmed"
             };
 
-            existingEvent.BookedSeats++;
-
             _context.Bookings.Add(booking);
-
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
+
+            var remaining = await _context.Events
+                .AsNoTracking()
+                .Where(e => e.EventId == eventId)
+                .Select(e => e.Capacity - e.BookedSeats)
+                .FirstAsync();
 
             return Ok(new
             {
@@ -75,17 +83,15 @@ namespace EventManagementSystem.Web.Controllers
                 bookingId = booking.BookingId,
                 eventId = eventId,
                 status = booking.Status,
-                remainingSeats = existingEvent.Capacity - existingEvent.BookedSeats
+                remainingSeats = remaining
             });
         }
 
         // GET: api/booking/my
-        // View booking history
         [HttpGet("my")]
         public async Task<IActionResult> GetMyBookings()
         {
-            var userIdValue = User.FindFirstValue(
-                ClaimTypes.NameIdentifier);
+            var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (!int.TryParse(userIdValue, out int userId))
                 return Unauthorized();
@@ -113,23 +119,17 @@ namespace EventManagementSystem.Web.Controllers
         }
 
         // DELETE: api/booking/1
-        // Cancel a booking
         [HttpDelete("{bookingId}")]
         public async Task<IActionResult> CancelBooking(int bookingId)
         {
-            var userIdValue = User.FindFirstValue(
-                ClaimTypes.NameIdentifier);
+            var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (!int.TryParse(userIdValue, out int userId))
                 return Unauthorized();
 
-            await using var transaction =
-                await _context.Database.BeginTransactionAsync();
-
             var booking = await _context.Bookings
-                .FirstOrDefaultAsync(b =>
-                    b.BookingId == bookingId &&
-                    b.UserId == userId);
+                .AsNoTracking()
+                .FirstOrDefaultAsync(b => b.BookingId == bookingId && b.UserId == userId);
 
             if (booking == null)
                 return NotFound(new { message = "Booking not found." });
@@ -137,24 +137,29 @@ namespace EventManagementSystem.Web.Controllers
             if (booking.Status == "Cancelled")
                 return BadRequest(new { message = "Booking is already cancelled." });
 
-            var existingEvent = await _context.Events
-                .FindAsync(booking.EventId);
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            if (existingEvent != null && booking.Status == "Confirmed")
-            {
-                existingEvent.BookedSeats--;
-            }
+            // Only the request that flips Confirmed -> Cancelled frees the seat.
+            var cancelled = await _context.Bookings
+                .Where(b => b.BookingId == bookingId
+                         && b.UserId == userId
+                         && b.Status == "Confirmed")
+                .ExecuteUpdateAsync(s => s.SetProperty(b => b.Status, "Cancelled"));
 
-            booking.Status = "Cancelled";
+            if (cancelled == 0)
+                return BadRequest(new { message = "Booking is already cancelled." });
 
-            await _context.SaveChangesAsync();
+            await _context.Events
+                .Where(e => e.EventId == booking.EventId && e.BookedSeats > 0)
+                .ExecuteUpdateAsync(s => s.SetProperty(e => e.BookedSeats, e => e.BookedSeats - 1));
+
             await transaction.CommitAsync();
 
             return Ok(new
             {
                 message = "Booking cancelled successfully.",
-                bookingId = booking.BookingId,
-                status = booking.Status
+                bookingId = bookingId,
+                status = "Cancelled"
             });
         }
     }

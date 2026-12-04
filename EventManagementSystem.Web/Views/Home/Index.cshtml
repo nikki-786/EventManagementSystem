@@ -79,6 +79,21 @@
 </section>
 
 <section id="events" class="container py-5">
+        @if (TempData["BookingSuccess"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4" role="alert">
+            ✅ @TempData["BookingSuccess"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["BookingError"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-4" role="alert">
+            ⚠️ @TempData["BookingError"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
     <div class="section-heading mb-4">
         <div>
             <span class="section-label">EXPLORE AND DISCOVER</span>

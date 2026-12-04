@@ -1,125 +1,100 @@
-
 using System.Security.Claims;
 using EventManagementSystem.Web.Data;
+using EventManagementSystem.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace EventManagementSystem.Web.Controllers;
-
-[Authorize(Roles = "Participant")]
-public class BookingsController : Controller
+namespace EventManagementSystem.Web.Controllers
 {
-    private readonly ApplicationDbContext _context;
-
-    public BookingsController(ApplicationDbContext context)
+    [Authorize(Roles = "Participant")]
+    public class BookingsController : Controller
     {
-        _context = context;
-    }
+        private readonly ApplicationDbContext _context;
 
-    public async Task<IActionResult> MyBookings()
-    {
-        var userId = int.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!
-        );
-
-        var bookings = await _context.Bookings
-            .AsNoTracking()
-            .Include(b => b.Event)
-            .Where(b => b.UserId == userId)
-            .OrderByDescending(b => b.BookingDate)
-            .ToListAsync();
-
-        return View(bookings);
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Book(int eventId)
-    {
-        var userId = int.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!
-        );
-
-        var eventItem = await _context.Events
-            .FirstOrDefaultAsync(e => e.EventId == eventId);
-
-        if (eventItem == null || eventItem.Status != "Published")
+        public BookingsController(ApplicationDbContext context)
         {
-            TempData["ErrorMessage"] = "This event is not available.";
-            return RedirectToAction(nameof(MyBookings));
+            _context = context;
         }
+        public async Task<IActionResult> MyBookings()
+{
+    var userId = int.Parse(
+        User.FindFirstValue(ClaimTypes.NameIdentifier)!
+    );
 
-        var alreadyBooked = await _context.Bookings.AnyAsync(
-            b => b.UserId == userId
-                 && b.EventId == eventId
-                 && b.Status == "Confirmed"
-        );
+    var bookings = await _context.Bookings
+        .AsNoTracking()
+        .Include(b => b.Event)
+        .Where(b => b.UserId == userId)
+        .OrderByDescending(b => b.BookingDate)
+        .ToListAsync();
 
-        if (alreadyBooked)
+    return View(bookings);
+}
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Book(int eventId)
         {
-            TempData["ErrorMessage"] = "You have already booked this event.";
-            return RedirectToAction(nameof(MyBookings));
+            var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdValue, out int userId))
+                return Challenge();
+
+            var eventInfo = await _context.Events
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.EventId == eventId);
+
+            if (eventInfo == null)
+            {
+                TempData["BookingError"] = "Event not found.";
+                return RedirectToAction("Index", "Home", null, "events");
+            }
+
+            if (eventInfo.Status != "Published")
+            {
+                TempData["BookingError"] = "This event is not available for booking.";
+                return RedirectToAction("Index", "Home", null, "events");
+            }
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            var seatTaken = await _context.Events
+                .Where(e => e.EventId == eventId
+                         && e.Status == "Published"
+                         && e.BookedSeats < e.Capacity)
+                .ExecuteUpdateAsync(s => s.SetProperty(e => e.BookedSeats, e => e.BookedSeats + 1));
+
+            if (seatTaken == 0)
+            {
+                TempData["BookingError"] = "Sorry, this event just got fully booked.";
+                return RedirectToAction("Index", "Home", null, "events");
+            }
+
+            var alreadyBooked = await _context.Bookings
+                .AnyAsync(b => b.EventId == eventId
+                            && b.UserId == userId
+                            && b.Status == "Confirmed");
+
+            if (alreadyBooked)
+            {
+                TempData["BookingError"] = "You have already booked this event.";
+                return RedirectToAction("Index", "Home", null, "events");
+            }
+
+            _context.Bookings.Add(new Booking
+            {
+                UserId = userId,
+                EventId = eventId,
+                BookingDate = DateTime.UtcNow,
+                Status = "Confirmed"
+            });
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            TempData["BookingSuccess"] = $"You're booked for {eventInfo.Title}!";
+            return RedirectToAction("Index", "Home", null, "events");
         }
-
-        if (eventItem.BookedSeats >= eventItem.Capacity)
-        {
-            TempData["ErrorMessage"] = "Sorry, this event is fully booked.";
-            return RedirectToAction(nameof(MyBookings));
-        }
-
-        var booking = new EventManagementSystem.Web.Models.Booking
-        {
-            UserId = userId,
-            EventId = eventId,
-            BookingDate = DateTime.UtcNow,
-            Status = "Confirmed"
-        };
-
-        _context.Bookings.Add(booking);
-        eventItem.BookedSeats++;
-
-        await _context.SaveChangesAsync();
-
-        TempData["SuccessMessage"] = "Your event booking was successful!";
-
-        return RedirectToAction(nameof(MyBookings));
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Cancel(int id)
-    {
-        var userId = int.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!
-        );
-
-        var booking = await _context.Bookings
-            .Include(b => b.Event)
-            .FirstOrDefaultAsync(
-                b => b.BookingId == id && b.UserId == userId
-            );
-
-        if (booking == null)
-            return NotFound();
-
-        if (booking.Status != "Confirmed")
-        {
-            TempData["ErrorMessage"] = "This booking is already cancelled.";
-            return RedirectToAction(nameof(MyBookings));
-        }
-
-        booking.Status = "Cancelled";
-
-        if (booking.Event != null && booking.Event.BookedSeats > 0)
-        {
-            booking.Event.BookedSeats--;
-        }
-
-        await _context.SaveChangesAsync();
-
-        TempData["SuccessMessage"] = "Booking cancelled successfully.";
-
-        return RedirectToAction(nameof(MyBookings));
     }
 }
