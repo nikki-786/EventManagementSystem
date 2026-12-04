@@ -1,4 +1,5 @@
-﻿@model List<EventManagementSystem.Web.Models.Event>
+﻿
+@model List<EventManagementSystem.Web.Models.Event>
 
 @{
     ViewData["Title"] = "Discover Events";
@@ -79,7 +80,8 @@
 </section>
 
 <section id="events" class="container py-5">
-        @if (TempData["BookingSuccess"] != null)
+
+    @if (TempData["BookingSuccess"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show rounded-4" role="alert">
             ✅ @TempData["BookingSuccess"]
@@ -94,6 +96,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
+
     <div class="section-heading mb-4">
         <div>
             <span class="section-label">EXPLORE AND DISCOVER</span>
@@ -126,14 +129,25 @@
         </div>
 
         <div class="row g-4" id="eventContainer">
+
             @for (int i = 0; i < Model.Count; i++)
             {
                 var eventItem = Model[i];
                 var availableSeats = eventItem.Capacity - eventItem.BookedSeats;
-                var image = eventImages[i % eventImages.Length];
-                var percent = eventItem.Capacity > 0 ? (int)Math.Round(eventItem.BookedSeats * 100.0 / eventItem.Capacity) : 0;
-                var statusKey = availableSeats <= 0 ? "full" : (percent >= 80 ? "almost" : "open");
-                var statusText = statusKey == "full" ? "Fully Booked" : (statusKey == "almost" ? "Almost Full" : "Open for Booking");
+
+                var image = eventImages[Math.Abs(eventItem.EventId % eventImages.Length)];
+
+                var percent = eventItem.Capacity > 0
+                    ? (int)Math.Round(eventItem.BookedSeats * 100.0 / eventItem.Capacity)
+                    : 0;
+
+                var statusKey = availableSeats <= 0
+                    ? "full"
+                    : (percent >= 80 ? "almost" : "open");
+
+                var statusText = statusKey == "full"
+                    ? "Fully Booked"
+                    : (statusKey == "almost" ? "Almost Full" : "Open for Booking");
 
                 <div class="col-md-6 col-lg-4 event-search-item"
                      data-status="@statusKey"
@@ -142,10 +156,17 @@
                      data-search="@($"{eventItem.Title} {eventItem.Description} {eventItem.Venue}".ToLower())">
 
                     <div class="event-card-modern h-100">
+
                         <div class="event-image-container">
-                            <img src="@image"
-                                 alt="@eventItem.Title"
-                                 class="event-image" />
+                            <a asp-controller="Home"
+                               asp-action="Details"
+                               asp-route-id="@eventItem.EventId"
+                               aria-label="View details for @eventItem.Title">
+
+                                <img src="@image"
+                                     alt="@eventItem.Title"
+                                     class="event-image" />
+                            </a>
 
                             <span class="event-status @statusKey">
                                 @statusText
@@ -153,16 +174,31 @@
                         </div>
 
                         <div class="event-content">
+
                             <div class="event-date">
                                 <span>📅</span>
                                 @eventItem.EventDate.ToString("dd MMM yyyy")
                             </div>
 
-                            <h4>@eventItem.Title</h4>
+                            <h4>
+                                <a asp-controller="Home"
+                                   asp-action="Details"
+                                   asp-route-id="@eventItem.EventId"
+                                   class="event-title-link">
+                                    @eventItem.Title
+                                </a>
+                            </h4>
 
                             <p class="event-description">
                                 @eventItem.Description
                             </p>
+
+                            <a asp-controller="Home"
+                               asp-action="Details"
+                               asp-route-id="@eventItem.EventId"
+                               class="event-details-link">
+                                View Event Details →
+                            </a>
 
                             <div class="event-information">
                                 <p>
@@ -176,12 +212,16 @@
                                     <span>🎟️ @availableSeats left</span>
                                     <span>@eventItem.BookedSeats / @eventItem.Capacity booked</span>
                                 </div>
+
                                 <div class="seat-bar">
-                                    <div class="seat-bar-fill @statusKey" style="width:@percent%"></div>
+                                    <div class="seat-bar-fill @statusKey"
+                                         style="width:@percent%">
+                                    </div>
                                 </div>
                             </div>
 
                             <div class="event-action">
+
                                 @if (availableSeats > 0)
                                 {
                                     @if (User.Identity?.IsAuthenticated == true &&
@@ -223,6 +263,7 @@
                                         Fully Booked
                                     </button>
                                 }
+
                             </div>
                         </div>
                     </div>
@@ -241,7 +282,9 @@
     {
         <div class="empty-events text-center py-5">
             <div class="empty-events-icon">🎪</div>
+
             <h3>No upcoming events just yet</h3>
+
             <p class="text-secondary">
                 Exciting experiences are on their way.
                 Check back soon to discover something special.
@@ -270,19 +313,27 @@
 
 <section class="why-eventhub py-5">
     <div class="container">
+
         <div class="text-center mb-5">
             <span class="section-label">THE EVENTHUB EXPERIENCE</span>
-            <h2 class="fw-bold mt-2">Everything Starts With An Experience</h2>
+
+            <h2 class="fw-bold mt-2">
+                Everything Starts With An Experience
+            </h2>
+
             <p class="text-secondary">
                 Discover, participate and organize events from one platform.
             </p>
         </div>
 
         <div class="row g-4">
+
             <div class="col-md-4">
                 <div class="feature-card">
                     <div class="feature-icon">🔎</div>
+
                     <h5>Discover Events</h5>
+
                     <p>
                         Explore upcoming experiences and find events
                         that match your interests.
@@ -293,7 +344,9 @@
             <div class="col-md-4">
                 <div class="feature-card">
                     <div class="feature-icon">🎟️</div>
+
                     <h5>Easy Booking</h5>
+
                     <p>
                         Reserve your spot and manage your event
                         bookings from your account.
@@ -304,13 +357,16 @@
             <div class="col-md-4">
                 <div class="feature-card">
                     <div class="feature-icon">📊</div>
+
                     <h5>Event Management</h5>
+
                     <p>
                         Organisers can create, publish and manage
                         events through their dashboard.
                     </p>
                 </div>
             </div>
+
         </div>
     </div>
 </section>
@@ -322,6 +378,7 @@
         const container = document.getElementById("eventContainer");
         const noResults = document.getElementById("noSearchResults");
         const chips = document.querySelectorAll("#filterChips .chip");
+
         let activeFilter = "all";
 
         function applyFilters() {
@@ -330,7 +387,10 @@
 
             document.querySelectorAll(".event-search-item").forEach(function (item) {
                 const matchText = (item.dataset.search || "").includes(q);
-                const matchStatus = activeFilter === "all" || item.dataset.status === activeFilter;
+
+                const matchStatus =
+                    activeFilter === "all" ||
+                    item.dataset.status === activeFilter;
 
                 item.hidden = !(matchText && matchStatus);
 
@@ -345,12 +405,16 @@
         }
 
         function applySort() {
-            const items = Array.from(document.querySelectorAll(".event-search-item"));
+            if (!container || !sortSelect) return;
+
+            const items = Array.from(
+                document.querySelectorAll(".event-search-item")
+            );
 
             items.sort(function (a, b) {
                 return sortSelect.value === "seats"
-                    ? b.dataset.seats - a.dataset.seats
-                    : a.dataset.date - b.dataset.date;
+                    ? Number(b.dataset.seats) - Number(a.dataset.seats)
+                    : Number(a.dataset.date) - Number(b.dataset.date);
             });
 
             items.forEach(function (item) {
@@ -368,9 +432,13 @@
 
         chips.forEach(function (chip) {
             chip.addEventListener("click", function () {
-                chips.forEach(function (c) { c.classList.remove("active"); });
+                chips.forEach(function (c) {
+                    c.classList.remove("active");
+                });
+
                 chip.classList.add("active");
                 activeFilter = chip.dataset.filter;
+
                 applyFilters();
             });
         });

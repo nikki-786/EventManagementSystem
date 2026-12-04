@@ -1,56 +1,180 @@
 
+@model List<EventManagementSystem.Web.Models.Booking>
+
 @{
-    ViewData["Title"] = "Participant Dashboard";
+    ViewData["Title"] = "My Dashboard";
+
+    var upcomingBookings = Model
+        .Where(b => b.Status == "Confirmed" &&
+                    b.Event != null &&
+                    b.Event.EventDate > DateTime.Now)
+        .OrderBy(b => b.Event!.EventDate)
+        .ToList();
+
+    var recentBookings = Model
+        .OrderByDescending(b => b.BookingDate)
+        .Take(5)
+        .ToList();
 }
 
-<div class="container py-5">
-    <div class="mb-4">
-        <h2 class="fw-bold">Participant Dashboard</h2>
-        <p class="text-secondary">
-            Welcome to EventHub! Manage your event activities here.
-        </p>
-    </div>
+<section class="participant-dashboard">
+    <div class="container py-5">
 
-    <div class="row g-4 mb-5">
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <h6 class="text-secondary">My Total Bookings</h6>
-                <h2 class="fw-bold text-primary">
-                    @ViewBag.TotalBookings
-                </h2>
+        <div class="participant-welcome">
+            <span class="section-label">YOUR EVENTHUB</span>
+            <h1>Welcome back!</h1>
+            <p>
+                Your experiences, bookings and upcoming events,
+                all in one place.
+            </p>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               asp-fragment="events"
+               class="btn btn-primary rounded-pill px-4 mt-3">
+                Discover Events →
+            </a>
+        </div>
+
+        <div class="participant-stats">
+            <div class="participant-stat">
+                <span>Total Bookings</span>
+                <strong>@ViewBag.TotalBookings</strong>
+            </div>
+
+            <div class="participant-stat">
+                <span>Upcoming Events</span>
+                <strong>@ViewBag.UpcomingBookings</strong>
+            </div>
+
+            <div class="participant-stat">
+                <span>Confirmed</span>
+                <strong>@ViewBag.ConfirmedBookings</strong>
+            </div>
+
+            <div class="participant-stat">
+                <span>Cancelled</span>
+                <strong>@ViewBag.CancelledBookings</strong>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <h6 class="text-secondary">Account Status</h6>
-                <h2 class="fw-bold text-success">Active</h2>
+        <div class="participant-section-heading">
+            <div>
+                <span class="section-label">WHAT'S NEXT</span>
+                <h2>Your Upcoming Events</h2>
             </div>
+
+            <a asp-controller="Bookings"
+               asp-action="MyBookings">
+                View All Bookings →
+            </a>
         </div>
+
+        @if (upcomingBookings.Any())
+        {
+            <div class="participant-upcoming-list">
+                @foreach (var booking in upcomingBookings)
+                {
+                    <div class="participant-upcoming-item">
+                        <div class="participant-event-date">
+                            <strong>
+                                @booking.Event!.EventDate.ToString("dd")
+                            </strong>
+                            <span>
+                                @booking.Event.EventDate.ToString("MMM")
+                            </span>
+                        </div>
+
+                        <div class="participant-event-info">
+                            <h3>@booking.Event.Title</h3>
+                            <p>
+                                @booking.Event.Venue
+                            </p>
+                            <span>
+                                @booking.Event.EventDate.ToString(
+                                    "dddd, dd MMMM yyyy"
+                                )
+                            </span>
+                        </div>
+
+                        <a asp-controller="Home"
+                           asp-action="Details"
+                           asp-route-id="@booking.Event.EventId"
+                           class="participant-event-link">
+                            View Event →
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="participant-empty">
+                <h3>No upcoming events yet</h3>
+                <p>
+                    Your next experience is waiting to be discovered.
+                </p>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   asp-fragment="events"
+                   class="btn btn-primary rounded-pill px-4">
+                    Explore Events
+                </a>
+            </div>
+        }
+
+        <div class="participant-section-heading mt-5">
+            <div>
+                <span class="section-label">YOUR ACTIVITY</span>
+                <h2>Recent Bookings</h2>
+            </div>
+
+            <a asp-controller="Bookings"
+               asp-action="MyBookings">
+                Booking History →
+            </a>
+        </div>
+
+        @if (recentBookings.Any())
+        {
+            <div class="participant-recent-list">
+                @foreach (var booking in recentBookings)
+                {
+                    <div class="participant-recent-item">
+                        <div>
+                            <strong>
+                                @(booking.Event?.Title ?? "Event unavailable")
+                            </strong>
+                            <span>
+                                Booked on
+                                @booking.BookingDate.ToLocalTime()
+                                    .ToString("dd MMM yyyy")
+                            </span>
+                        </div>
+
+                        @if (booking.Status == "Confirmed")
+                        {
+                            <span class="attendee-status confirmed">
+                                Confirmed
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="attendee-status cancelled">
+                                @booking.Status
+                            </span>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-secondary">
+                Your booking history will appear here.
+            </p>
+        }
+
     </div>
-
-    
-<div class="card border-0 shadow-sm rounded-4 p-4">
-    <h4 class="fw-bold">Explore Events</h4>
-
-    <p class="text-secondary">
-        Discover upcoming events, reserve your place and manage your registrations.
-    </p>
-
-    <div class="d-flex flex-wrap gap-3">
-        <a asp-controller="Home"
-           asp-action="Index"
-           asp-fragment="events"
-           class="btn btn-primary rounded-pill px-4">
-            Explore Events
-        </a>
-
-        <a asp-controller="Bookings"
-           asp-action="MyBookings"
-           class="btn btn-outline-primary rounded-pill px-4">
-            My Bookings
-        </a>
-    </div>
-</div>
-
-</div>
+</section>

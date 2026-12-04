@@ -1,64 +1,119 @@
 
+@using EventManagementSystem.Web.Models
 @{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "Super Admin Dashboard";
+    var recentEvents = ViewBag.RecentEvents as List<Event> ?? new List<Event>();
 }
 
-<div class="container py-5">
-    <div class="mb-4">
-        <h2 class="fw-bold">Super Admin Dashboard</h2>
-        <p class="text-secondary">
-            Welcome to your EventHub administration panel.
-        </p>
-    </div>
+<div class="admin-dashboard">
+    <div class="container py-5">
 
-    <div class="row g-4 mb-5">
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <h6 class="text-secondary">Total Users</h6>
-                <h2 class="fw-bold text-primary">@ViewBag.TotalUsers</h2>
+        <div class="admin-welcome">
+            <span class="admin-eyebrow">EVENTHUB · ADMINISTRATION</span>
+            <h1>Command centre.</h1>
+            <p>Monitor your platform, manage events and keep everything running smoothly.</p>
+        </div>
+
+        <div class="admin-section-label">PLATFORM OVERVIEW</div>
+
+        <div class="admin-stats-grid">
+            <div class="admin-stat">
+                <span>Total users</span>
+                <strong>@ViewBag.TotalUsers</strong>
+                <small>@ViewBag.TotalOrganisers organisers · @ViewBag.TotalParticipants participants</small>
+            </div>
+
+            <div class="admin-stat">
+                <span>Total events</span>
+                <strong>@ViewBag.TotalEvents</strong>
+                <small>@ViewBag.PublishedEvents published events</small>
+            </div>
+
+            <div class="admin-stat">
+                <span>Total bookings</span>
+                <strong>@ViewBag.TotalBookings</strong>
+                <small>@ViewBag.ConfirmedBookings confirmed</small>
+            </div>
+
+            <div class="admin-stat">
+                <span>Cancelled bookings</span>
+                <strong>@ViewBag.CancelledBookings</strong>
+                <small>Across all platform events</small>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <h6 class="text-secondary">Total Events</h6>
-                <h2 class="fw-bold text-success">@ViewBag.TotalEvents</h2>
-            </div>
+        <div class="admin-content-grid">
+
+            <section class="admin-panel">
+                <div class="admin-panel-heading">
+                    <div>
+                        <span class="admin-eyebrow">RECENT ACTIVITY</span>
+                        <h2>Latest events</h2>
+                    </div>
+                    <a asp-controller="Events" asp-action="Manage">View all →</a>
+                </div>
+
+                @if (recentEvents.Any())
+                {
+                    <div class="admin-event-list">
+                        @foreach (var eventItem in recentEvents)
+                        {
+                            <div class="admin-event-row">
+                                <div class="admin-event-date">
+                                    <strong>@eventItem.EventDate.ToString("dd")</strong>
+                                    <span>@eventItem.EventDate.ToString("MMM")</span>
+                                </div>
+
+                                <div class="admin-event-info">
+                                    <strong>@eventItem.Title</strong>
+                                    <span>@eventItem.Venue</span>
+                                </div>
+
+                                <span class="admin-status @(eventItem.Status == "Published" ? "published" : "draft")">
+                                    @eventItem.Status
+                                </span>
+
+                                <a asp-controller="Events"
+                                   asp-action="Edit"
+                                   asp-route-id="@eventItem.EventId"
+                                   class="admin-edit-link">
+                                    Edit
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="admin-empty">
+                        <p>No events have been created yet.</p>
+                    </div>
+                }
+            </section>
+
+            <aside class="admin-panel admin-actions-panel">
+                <span class="admin-eyebrow">QUICK ACCESS</span>
+                <h2>Administration</h2>
+                <p>Take action and manage the EventHub platform.</p>
+
+                <a asp-controller="Events"
+                   asp-action="Manage"
+                   class="admin-action-primary">
+                    Manage all events <span>→</span>
+                </a>
+
+                <a asp-controller="Events"
+                   asp-action="Create"
+                   class="admin-action-secondary">
+                    + Create a new event
+                </a>
+
+                <div class="admin-action-note">
+                    <strong>Platform snapshot</strong>
+                    <span>@ViewBag.PublishedEvents of @ViewBag.TotalEvents events are currently published.</span>
+                </div>
+            </aside>
+
         </div>
-
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <h6 class="text-secondary">Total Bookings</h6>
-                <h2 class="fw-bold text-warning">@ViewBag.TotalBookings</h2>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <h6 class="text-secondary">Published Events</h6>
-                <h2 class="fw-bold text-info">@ViewBag.PublishedEvents</h2>
-            </div>
-        </div>
-    </div>
-
-    <div class="card border-0 shadow-sm rounded-4 p-4">
-    <h4 class="fw-bold">Administration</h4>
-    <p class="text-secondary">
-        Monitor users, events and bookings from one place.
-    </p>
-
-    <div class="d-flex flex-wrap gap-3 mt-3">
-        <a asp-controller="Events"
-           asp-action="Manage"
-           class="btn btn-primary rounded-pill px-4">
-            Manage All Events
-        </a>
-
-        <a asp-controller="Events"
-           asp-action="Create"
-           class="btn btn-outline-primary rounded-pill px-4">
-            + Create New Event
-        </a>
-    </div>
     </div>
 </div>

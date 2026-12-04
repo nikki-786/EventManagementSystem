@@ -1,0 +1,193 @@
+
+@model List<EventManagementSystem.Web.Models.AttendeeViewModel>
+
+@{
+    ViewData["Title"] = "Event Attendees";
+
+    var confirmedCount = Model.Count(a => a.Status == "Confirmed");
+    var cancelledCount = Model.Count(a => a.Status == "Cancelled");
+    var capacity = (int)ViewBag.Capacity;
+    var bookedSeats = (int)ViewBag.BookedSeats;
+    var remainingSeats = Math.Max(0, capacity - bookedSeats);
+    var eventId = Context.Request.Query["eventId"].ToString();
+}
+
+<section class="attendees-page">
+    <div class="container py-5">
+
+        <a asp-controller="Events" asp-action="Manage"
+           class="event-back-link">
+            ← Back to Manage Events
+        </a>
+
+        <div class="attendees-heading">
+            <span class="section-label">EVENT MANAGEMENT</span>
+            <h1>Attendee Overview</h1>
+            <h2>@ViewBag.EventTitle</h2>
+            <p>
+                @(((DateTime)ViewBag.EventDate).ToString("dddd, dd MMMM yyyy"))
+                <span> · </span>
+                @ViewBag.Venue
+            </p>
+        </div>
+
+        <div class="attendee-stats">
+            <div class="attendee-stat">
+                <span>Total Bookings</span>
+                <strong>@Model.Count</strong>
+            </div>
+            <div class="attendee-stat">
+                <span>Confirmed</span>
+                <strong>@confirmedCount</strong>
+            </div>
+            <div class="attendee-stat">
+                <span>Cancelled</span>
+                <strong>@cancelledCount</strong>
+            </div>
+            <div class="attendee-stat">
+                <span>Seats Remaining</span>
+                <strong>@remainingSeats</strong>
+            </div>
+        </div>
+
+        <div class="attendees-list-header">
+            <div>
+                <span class="section-label">REGISTRATION RECORDS</span>
+                <h3>Attendee List</h3>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <span class="attendee-total">
+                    @Model.Count registrations
+                </span>
+
+                <a asp-controller="OrganizerBookings"
+                   asp-action="ExportAttendees"
+                   asp-route-eventId="@eventId"
+                   class="btn btn-primary rounded-pill px-4">
+                    ↓ Export CSV
+                </a>
+            </div>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="attendee-filters">
+                <input type="search"
+                       id="attendeeSearch"
+                       class="form-control attendee-search"
+                       placeholder="Search by name or email..." />
+
+                <select id="attendeeStatus"
+                        class="form-select attendee-status-filter">
+                    <option value="all">All bookings</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <div class="attendees-table-wrapper">
+                <table class="attendees-table">
+                    <thead>
+                        <tr>
+                            <th>ATTENDEE</th>
+                            <th>EMAIL ADDRESS</th>
+                            <th>BOOKING DATE</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="attendeeTableBody">
+                        @foreach (var attendee in Model)
+                        {
+                            <tr data-status="@attendee.Status"
+                                data-search="@($"{attendee.FullName} {attendee.Email}".ToLowerInvariant())">
+                                <td>
+                                    <strong>@attendee.FullName</strong>
+                                </td>
+                                <td>@attendee.Email</td>
+                                <td>
+                                    @attendee.BookingDate.ToLocalTime()
+                                        .ToString("dd MMM yyyy, hh:mm tt")
+                                </td>
+                                <td>
+                                    @if (attendee.Status == "Confirmed")
+                                    {
+                                        <span class="attendee-status confirmed">
+                                            Confirmed
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="attendee-status cancelled">
+                                            @attendee.Status
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="attendeeNoResults" class="attendee-no-results"
+               style="display:none;">
+                No attendees match your search.
+            </p>
+        }
+        else
+        {
+            <div class="attendees-empty">
+                <h3>No registrations yet</h3>
+                <p>
+                    Attendee registrations will appear here when
+                    participants book this event.
+                </p>
+            </div>
+        }
+
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("attendeeSearch");
+            const statusFilter = document.getElementById("attendeeStatus");
+            const rows = document.querySelectorAll("#attendeeTableBody tr");
+            const noResults = document.getElementById("attendeeNoResults");
+
+            if (!searchInput || !statusFilter) return;
+
+            function filterAttendees() {
+                const searchText = searchInput.value.trim().toLowerCase();
+                const selectedStatus = statusFilter.value;
+                let visibleCount = 0;
+
+                rows.forEach(function (row) {
+                    const attendeeText = row.dataset.search || "";
+                    const attendeeStatus = row.dataset.status || "";
+
+                    const matchesSearch = attendeeText.includes(searchText);
+                    const matchesStatus =
+                        selectedStatus === "all" ||
+                        attendeeStatus === selectedStatus;
+
+                    const visible = matchesSearch && matchesStatus;
+
+                    row.style.display = visible ? "" : "none";
+
+                    if (visible) visibleCount++;
+                });
+
+                if (noResults) {
+                    noResults.style.display =
+                        visibleCount === 0 ? "block" : "none";
+                }
+            }
+
+            searchInput.addEventListener("input", filterAttendees);
+            statusFilter.addEventListener("change", filterAttendees);
+        });
+    </script>
+}

@@ -6,11 +6,12 @@
 }
 
 <div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
         <div>
-            <h2 class="fw-bold">Manage Events</h2>
+            <span class="section-label">EVENTHUB MANAGEMENT</span>
+            <h2 class="fw-bold mt-2">Manage Events</h2>
             <p class="text-secondary mb-0">
-                Create, update and publish your events.
+                Create, update, publish and monitor your events.
             </p>
         </div>
 
@@ -50,52 +51,80 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @foreach (var eventItem in Model)
                         {
+                            var remainingSeats = Math.Max(
+                                0,
+                                eventItem.Capacity - eventItem.BookedSeats
+                            );
+
                             <tr>
                                 <td>
                                     <strong>@eventItem.Title</strong>
                                 </td>
+
                                 <td>
                                     @eventItem.EventDate.ToString("dd MMM yyyy")
                                 </td>
+
                                 <td>@eventItem.Venue</td>
+
                                 <td>
-                                    @eventItem.BookedSeats / @eventItem.Capacity
+                                    <strong>@eventItem.BookedSeats</strong>
+                                    / @eventItem.Capacity
+                                    <small class="d-block text-secondary">
+                                        @remainingSeats seats remaining
+                                    </small>
                                 </td>
+
                                 <td>
                                     @if (eventItem.Status == "Published")
                                     {
-                                        <span class="badge bg-success">Published</span>
+                                        <span class="badge bg-success">
+                                            Published
+                                        </span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-secondary">Draft</span>
+                                        <span class="badge bg-secondary">
+                                            Draft
+                                        </span>
                                     }
                                 </td>
-                                <td>
-                                    <a asp-controller="Events"
-                                       asp-action="Edit"
-                                       asp-route-id="@eventItem.EventId"
-                                       class="btn btn-sm btn-outline-primary">
-                                        Edit
-                                    </a>
 
-                                    @if (eventItem.Status != "Published")
-                                    {
-                                        <form asp-controller="Events"
-                                              asp-action="Publish"
-                                              asp-route-id="@eventItem.EventId"
-                                              method="post"
-                                              class="d-inline">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-success">
-                                                Publish
-                                            </button>
-                                        </form>
-                                    }
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a asp-controller="OrganizerBookings"
+                                           asp-action="Attendees"
+                                           asp-route-eventId="@eventItem.EventId"
+                                           class="btn btn-sm btn-outline-dark">
+                                            View Attendees
+                                        </a>
+
+                                        <a asp-controller="Events"
+                                           asp-action="Edit"
+                                           asp-route-id="@eventItem.EventId"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Edit
+                                        </a>
+
+                                        @if (eventItem.Status != "Published")
+                                        {
+                                            <form asp-controller="Events"
+                                                  asp-action="Publish"
+                                                  asp-route-id="@eventItem.EventId"
+                                                  method="post">
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-success">
+                                                    Publish
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
                                 </td>
                             </tr>
                         }
@@ -111,6 +140,12 @@
             <p class="text-secondary">
                 Start by creating your first event.
             </p>
+
+            <a asp-controller="Events"
+               asp-action="Create"
+               class="btn btn-primary rounded-pill px-4">
+                Create Your First Event
+            </a>
         </div>
     }
 </div>

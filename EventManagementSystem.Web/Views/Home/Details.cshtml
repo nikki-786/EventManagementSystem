@@ -1,0 +1,167 @@
+
+@model EventManagementSystem.Web.Models.Event
+
+@{
+    ViewData["Title"] = Model.Title;
+
+    var eventImages = new[]
+    {
+        "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900",
+        "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=900",
+        "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900"
+    };
+
+    var image = eventImages[Math.Abs(Model.EventId % eventImages.Length)];
+
+    var availableSeats = Math.Max(0, Model.Capacity - Model.BookedSeats);
+
+    var bookingPercentage = Model.Capacity > 0
+        ? (int)Math.Round(Model.BookedSeats * 100.0 / Model.Capacity)
+        : 0;
+}
+
+<section class="event-detail-page">
+    <div class="container py-4">
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="event-back-link">
+            ← Back to all events
+        </a>
+
+        <div class="event-detail-cover">
+            <img src="@image" alt="@Model.Title" />
+
+            <div class="event-cover-overlay">
+                <span class="event-cover-label">EVENTHUB PRESENTS</span>
+                <h1>@Model.Title</h1>
+                <p>Discover an experience worth remembering.</p>
+            </div>
+        </div>
+
+        <div class="row g-5 mt-2">
+
+            <div class="col-lg-8">
+
+                <div class="event-detail-meta">
+                    <div>
+                        <span class="detail-meta-label">DATE</span>
+                        <strong>@Model.EventDate.ToString("dddd, dd MMMM yyyy")</strong>
+                    </div>
+
+                    <div>
+                        <span class="detail-meta-label">LOCATION</span>
+                        <strong>@Model.Venue</strong>
+                    </div>
+
+                    <div>
+                        <span class="detail-meta-label">AVAILABILITY</span>
+                        <strong>@availableSeats of @Model.Capacity seats left</strong>
+                    </div>
+                </div>
+
+                <div class="event-detail-description">
+                    <span class="section-label">ABOUT THIS EVENT</span>
+                    <h2>More than just an event.</h2>
+                    <p>@Model.Description</p>
+                </div>
+
+                <div class="event-detail-location">
+                    <span class="section-label">WHEN & WHERE</span>
+                    <h3>@Model.Title</h3>
+
+                    <p>
+                        <strong>Date:</strong>
+                        @Model.EventDate.ToString("dd MMMM yyyy")
+                    </p>
+
+                    <p>
+                        <strong>Venue:</strong>
+                        @Model.Venue
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <aside class="event-booking-panel">
+
+                    <span class="section-label">RESERVE YOUR PLACE</span>
+                    <h3>Be part of the experience.</h3>
+
+                    <div class="booking-availability">
+                        <div class="d-flex justify-content-between">
+                            <span>Seats booked</span>
+                            <strong>@bookingPercentage%</strong>
+                        </div>
+
+                        <div class="seat-bar mt-2">
+                            <div class="seat-bar-fill"
+                                 style="width:@bookingPercentage%">
+                            </div>
+                        </div>
+
+                        <p class="mt-2 mb-0">
+                            @availableSeats seats remaining
+                        </p>
+                    </div>
+
+                    <div class="booking-panel-divider"></div>
+
+                    @if (availableSeats > 0)
+                    {
+                        @if (User.Identity?.IsAuthenticated == true &&
+                             User.IsInRole("Participant"))
+                        {
+                            <form asp-controller="Bookings"
+                                  asp-action="Book"
+                                  asp-route-eventId="@Model.EventId"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-primary w-100 booking-submit">
+                                    Reserve Your Spot →
+                                </button>
+                            </form>
+                        }
+                        else if (User.Identity?.IsAuthenticated != true)
+                        {
+                            <a asp-controller="Account"
+                               asp-action="Login"
+                               class="btn btn-primary w-100 booking-submit">
+                                Login to Book →
+                            </a>
+
+                            <p class="booking-note">
+                                Sign in to reserve your place.
+                            </p>
+                        }
+                        else
+                        {
+                            <button class="btn btn-outline-secondary w-100"
+                                    disabled>
+                                Participant booking only
+                            </button>
+                        }
+                    }
+                    else
+                    {
+                        <button class="btn btn-secondary w-100 booking-submit"
+                                disabled>
+                            Fully Booked
+                        </button>
+                    }
+
+                    <p class="booking-note">
+                        Your event booking is managed securely through EventHub.
+                    </p>
+
+                </aside>
+
+            </div>
+        </div>
+    </div>
+</section>

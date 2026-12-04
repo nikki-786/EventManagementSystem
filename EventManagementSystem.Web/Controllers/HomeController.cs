@@ -26,6 +26,20 @@ public class HomeController : Controller
         return View(events);
     }
 
+public async Task<IActionResult> Details(int id)
+{
+    var eventItem = await _context.Events
+        .AsNoTracking()
+        .FirstOrDefaultAsync(e =>
+            e.EventId == id && e.Status == "Published");
+
+    if (eventItem == null)
+        return NotFound();
+
+    return View(eventItem);
+}
+
+
     public IActionResult Privacy()
     {
         return View();

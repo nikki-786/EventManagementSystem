@@ -3,107 +3,160 @@
 
 @{
     ViewData["Title"] = "Organiser Dashboard";
+
+    var events = Model ?? new List<EventManagementSystem.Web.Models.Event>();
+    int totalCapacity = ViewBag.TotalCapacity ?? 0;
+    int bookedSeats = ViewBag.BookedSeats ?? 0;
+    int remainingSeats = Math.Max(0, totalCapacity - bookedSeats);
+
+    double occupancy = totalCapacity > 0
+        ? (double)bookedSeats / totalCapacity * 100
+        : 0;
 }
 
-<div class="container py-5">
-    <div class="mb-4">
-        <h2 class="fw-bold">Event Organiser Dashboard</h2>
-        <p class="text-secondary">
-            Manage and monitor the events you have created.
-        </p>
-    </div>
+<div class="organizer-dashboard">
+    <div class="container py-5">
 
-    <div class="row g-4 mb-4">
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <h6 class="text-secondary">My Total Events</h6>
-                <h2 class="fw-bold text-primary">@ViewBag.TotalEvents</h2>
+        <div class="organizer-welcome">
+            <span class="organizer-eyebrow">EVENTHUB · ORGANISER SPACE</span>
+            <h1>Your events.<br />Your impact.</h1>
+            <p>Keep track of your events, monitor registrations and create experiences people remember.</p>
+
+            <div class="organizer-welcome-actions">
+                <a asp-controller="Events" asp-action="Create"
+                   class="organizer-primary-btn">
+                    + Create new event
+                </a>
+
+                <a asp-controller="Events" asp-action="Manage"
+                   class="organizer-secondary-btn">
+                    Manage all events →
+                </a>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <h6 class="text-secondary">Published Events</h6>
-                <h2 class="fw-bold text-success">@ViewBag.PublishedEvents</h2>
+        <div class="organizer-section-label">YOUR PERFORMANCE</div>
+
+        <div class="organizer-stats-grid">
+            <div class="organizer-stat">
+                <span>Total events</span>
+                <strong>@ViewBag.TotalEvents</strong>
+                <small>Events you've created</small>
+            </div>
+
+            <div class="organizer-stat">
+                <span>Published</span>
+                <strong>@ViewBag.PublishedEvents</strong>
+                <small>Visible to participants</small>
+            </div>
+
+            <div class="organizer-stat">
+                <span>Total bookings</span>
+                <strong>@ViewBag.TotalBookings</strong>
+                <small>@ViewBag.ConfirmedBookings confirmed</small>
+            </div>
+
+            <div class="organizer-stat">
+                <span>Draft events</span>
+                <strong>@ViewBag.DraftEvents</strong>
+                <small>Not yet published</small>
             </div>
         </div>
-    </div>
 
-    <div class="d-flex flex-wrap gap-3 mb-5">
-        <a asp-controller="Events"
-           asp-action="Create"
-           class="btn btn-primary rounded-pill px-4">
-            + Create New Event
-        </a>
+        <section class="organizer-capacity-panel">
+            <div class="organizer-capacity-heading">
+                <div>
+                    <span class="organizer-eyebrow">REGISTRATION OVERVIEW</span>
+                    <h2>Seat utilisation</h2>
+                </div>
 
-        <a asp-controller="Events"
-           asp-action="Manage"
-           class="btn btn-outline-primary rounded-pill px-4">
-            Manage My Events
-        </a>
-    </div>
+                <strong>@occupancy.ToString("0.#")%</strong>
+            </div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="fw-bold">My Events</h4>
-    </div>
+            <div class="organizer-progress-track">
+                <div class="organizer-progress-fill"
+                     style="width: @(Math.Min(occupancy, 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
+                </div>
+            </div>
 
-    <div class="card border-0 shadow-sm rounded-4">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th class="p-3">Event Name</th>
-                        <th>Date</th>
-                        <th>Venue</th>
-                        <th>Capacity</th>
-                        <th>Booked Seats</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
+            <div class="organizer-capacity-details">
+                <span>@bookedSeats seats booked</span>
+                <span>@remainingSeats seats remaining</span>
+                <span>@totalCapacity total capacity</span>
+            </div>
+        </section>
 
-                <tbody>
-                    @if (Model != null && Model.Any())
+        <section class="organizer-events-section">
+            <div class="organizer-section-heading">
+                <div>
+                    <span class="organizer-eyebrow">YOUR COLLECTION</span>
+                    <h2>Manage your events</h2>
+                </div>
+
+                <a asp-controller="Events" asp-action="Manage">
+                    View all events →
+                </a>
+            </div>
+
+            @if (events.Any())
+            {
+                <div class="organizer-event-list">
+                    @foreach (var eventItem in events)
                     {
-                        @foreach (var eventItem in Model)
-                        {
-                            <tr>
-                                <td class="p-3 fw-semibold">
-                                    @eventItem.Title
-                                </td>
-                                <td>
-                                    @eventItem.EventDate.ToString("dd MMM yyyy")
-                                </td>
-                                <td>@eventItem.Venue</td>
-                                <td>@eventItem.Capacity</td>
-                                <td>@eventItem.BookedSeats</td>
-                                <td>
-                                    <span class="badge @(eventItem.Status == "Published" ? "bg-success" : "bg-secondary")">
-                                        @eventItem.Status
-                                    </span>
-                                </td>
-                                <td>
-                                    <a asp-controller="Events"
-                                       asp-action="Edit"
-                                       asp-route-id="@eventItem.EventId"
-                                       class="btn btn-sm btn-outline-primary">
-                                        Edit
-                                    </a>
-                                </td>
-                            </tr>
-                        }
+                        var available = Math.Max(
+                            0,
+                            eventItem.Capacity - eventItem.BookedSeats
+                        );
+
+                        <article class="organizer-event-item">
+                            <div class="organizer-event-date">
+                                <strong>@eventItem.EventDate.ToString("dd")</strong>
+                                <span>@eventItem.EventDate.ToString("MMM")</span>
+                            </div>
+
+                            <div class="organizer-event-info">
+                                <h3>@eventItem.Title</h3>
+                                <p>@eventItem.Venue</p>
+                                <span>
+                                    @eventItem.BookedSeats / @eventItem.Capacity seats booked
+                                    · @available remaining
+                                </span>
+                            </div>
+
+                            <span class="organizer-event-status @(eventItem.Status == "Published" ? "published" : "draft")">
+                                @eventItem.Status
+                            </span>
+
+                            <div class="organizer-event-actions">
+                                <a asp-controller="OrganizerBookings"
+                                   asp-action="Attendees"
+                                   asp-route-eventId="@eventItem.EventId">
+                                    Attendees
+                                </a>
+
+                                <a asp-controller="Events"
+                                   asp-action="Edit"
+                                   asp-route-id="@eventItem.EventId">
+                                    Edit
+                                </a>
+                            </div>
+                        </article>
                     }
-                    else
-                    {
-                        <tr>
-                            <td colspan="7" class="text-center p-4 text-secondary">
-                                You haven't created any events yet.
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                </div>
+            }
+            else
+            {
+                <div class="organizer-empty">
+                    <h3>Your first event starts here.</h3>
+                    <p>You haven't created any events yet. Create one to start welcoming participants.</p>
+
+                    <a asp-controller="Events" asp-action="Create"
+                       class="organizer-primary-btn">
+                        Create your first event →
+                    </a>
+                </div>
+            }
+        </section>
+
     </div>
 </div>
-
