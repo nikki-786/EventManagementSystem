@@ -1,41 +1,276 @@
-﻿@model List<EventManagementSystem.Web.Models.Event>
+﻿
+@model List<EventManagementSystem.Web.Models.Event>
+
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Discover Events";
+
+    var eventImages = new[]
+    {
+        "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900",
+        "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=900",
+        "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900"
+    };
 }
 
-<section class="hero-section">
+<section class="home-hero">
     <div class="container">
         <div class="row align-items-center min-vh-75">
-            <div class="col-lg-7 py-5">
-                <span class="badge bg-primary-subtle text-primary px-3 py-2 mb-3">
-                    YOUR EVENTS, OUR PLATFORM
+            <div class="col-lg-6 py-5">
+                <span class="hero-label">
+                    DISCOVER EXPERIENCES. CREATE MEMORIES.
                 </span>
 
-                <h1 class="display-3 fw-bold mb-4">
-                    Every Event Deserves
-                    <span class="text-primary">To Be Special.</span>
+                <h1 class="hero-title mt-4">
+                    Find Your Next
+                    <span>Unforgettable</span>
+                    Experience.
                 </h1>
 
-                <p class="lead text-secondary mb-4">
-                    Discover exciting events, reserve your spot and
-                    create unforgettable experiences with EventHub.
+                <p class="hero-description mt-4">
+                    From inspiring conferences to exciting celebrations,
+                    discover events that bring people together.
                 </p>
 
-                <a href="#events" class="btn btn-primary btn-lg rounded-pill px-4 me-2">
-                    Explore Events
-                </a>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="#events" class="btn btn-primary btn-lg rounded-pill px-4">
+                        Explore Events
+                    </a>
 
-                <a href="/Account/Register" class="btn btn-outline-primary btn-lg rounded-pill px-4">
-                    Join Now
-                </a>
+                    <a asp-controller="Account"
+                       asp-action="Register"
+                       class="btn btn-outline-primary btn-lg rounded-pill px-4">
+                        Join EventHub
+                    </a>
+                </div>
+
+                <div class="hero-trust mt-5">
+                    <div>
+                        <strong>Discover</strong>
+                        <span>New experiences</span>
+                    </div>
+                    <div>
+                        <strong>Connect</strong>
+                        <span>With people</span>
+                    </div>
+                    <div>
+                        <strong>Experience</strong>
+                        <span>Special moments</span>
+                    </div>
+                </div>
             </div>
 
-            <div class="col-lg-5 text-center py-4">
-                <div class="hero-card shadow-lg">
-                    <div class="hero-icon">🎉</div>
-                    <h3 class="fw-bold mt-3">Make Moments Memorable</h3>
-                    <p class="text-secondary mb-0">
-                        Find your next experience with EventHub.
+            <div class="col-lg-6 py-5">
+                <div class="hero-image-wrapper">
+                    <img
+                        src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200"
+                        alt="People attending a conference"
+                        class="hero-image" />
+
+                    <div class="hero-floating-card">
+                        <span>✨</span>
+                        <div>
+                            <strong>Your next experience awaits</strong>
+                            <p class="mb-0">Explore events with EventHub</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="events" class="container py-5">
+    <div class="section-heading mb-4">
+        <div>
+            <span class="section-label">EXPLORE AND DISCOVER</span>
+            <h2 class="fw-bold mt-2">Upcoming Events</h2>
+            <p class="text-secondary">
+                Find something exciting happening near you.
+            </p>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="event-search mb-4">
+            <input type="text"
+                   id="eventSearch"
+                   class="form-control"
+                   placeholder="Search events by title, description or venue..." />
+        </div>
+
+        <div class="row g-4" id="eventContainer">
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                var eventItem = Model[i];
+                var availableSeats = eventItem.Capacity - eventItem.BookedSeats;
+                var image = eventImages[i % eventImages.Length];
+
+                <div class="col-md-6 col-lg-4 event-search-item"
+                     data-search="@($"{eventItem.Title} {eventItem.Description} {eventItem.Venue}".ToLower())">
+
+                    <div class="event-card-modern h-100">
+                        <div class="event-image-container">
+                            <img src="@image"
+                                 alt="@eventItem.Title"
+                                 class="event-image" />
+
+                            <span class="event-status">
+                                Upcoming Event
+                            </span>
+                        </div>
+
+                        <div class="event-content">
+                            <div class="event-date">
+                                <span>📅</span>
+                                @eventItem.EventDate.ToString("dd MMM yyyy")
+                            </div>
+
+                            <h4>@eventItem.Title</h4>
+
+                            <p class="event-description">
+                                @eventItem.Description
+                            </p>
+
+                            <div class="event-information">
+                                <p>
+                                    <span>📍</span>
+                                    @eventItem.Venue
+                                </p>
+
+                                <p>
+                                    <span>🎟️</span>
+                                    @availableSeats seats available
+                                </p>
+                            </div>
+
+                            <div class="event-action">
+                                @if (availableSeats > 0)
+                                {
+                                    @if (User.Identity?.IsAuthenticated == true &&
+                                         User.IsInRole("Participant"))
+                                    {
+                                        <form asp-controller="Bookings"
+                                              asp-action="Book"
+                                              asp-route-eventId="@eventItem.EventId"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-primary rounded-pill w-100">
+                                                Book Your Spot
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (User.Identity?.IsAuthenticated != true)
+                                    {
+                                        <a asp-controller="Account"
+                                           asp-action="Login"
+                                           class="btn btn-primary rounded-pill w-100">
+                                            Login to Book
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-outline-secondary rounded-pill w-100"
+                                                disabled>
+                                            Participant booking only
+                                        </button>
+                                    }
+                                }
+                                else
+                                {
+                                    <button class="btn btn-secondary rounded-pill w-100"
+                                            disabled>
+                                        Fully Booked
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div id="noSearchResults" class="text-center py-5" hidden>
+            <h4>No matching events found</h4>
+            <p class="text-secondary">
+                Try searching with another event name or venue.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="empty-events text-center py-5">
+            <div class="empty-events-icon">🎪</div>
+            <h3>No upcoming events just yet</h3>
+            <p class="text-secondary">
+                Exciting experiences are on their way.
+                Check back soon to discover something special.
+            </p>
+
+            @if (User.IsInRole("Super Admin") ||
+                 User.IsInRole("Event Organiser"))
+            {
+                <a asp-controller="Events"
+                   asp-action="Create"
+                   class="btn btn-primary rounded-pill px-4">
+                    Create Your First Event
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Account"
+                   asp-action="Register"
+                   class="btn btn-outline-primary rounded-pill px-4">
+                    Join EventHub
+                </a>
+            }
+        </div>
+    }
+</section>
+
+<section class="why-eventhub py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-label">THE EVENTHUB EXPERIENCE</span>
+            <h2 class="fw-bold mt-2">Everything Starts With An Experience</h2>
+            <p class="text-secondary">
+                Discover, participate and organize events from one platform.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">🔎</div>
+                    <h5>Discover Events</h5>
+                    <p>
+                        Explore upcoming experiences and find events
+                        that match your interests.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">🎟️</div>
+                    <h5>Easy Booking</h5>
+                    <p>
+                        Reserve your spot and manage your event
+                        bookings from your account.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h5>Event Management</h5>
+                    <p>
+                        Organisers can create, publish and manage
+                        events through their dashboard.
                     </p>
                 </div>
             </div>
@@ -43,135 +278,32 @@
     </div>
 </section>
 
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById("eventSearch");
+        const eventItems = document.querySelectorAll(".event-search-item");
+        const noResults = document.getElementById("noSearchResults");
 
-<section id="events" class="container py-5">
-    <div class="text-center mb-5">
-        <span class="text-primary fw-semibold">DISCOVER</span>
-        <h2 class="fw-bold mt-2">Explore Our Events</h2>
-        <p class="text-secondary">
-            Find events that match your interests.
-        </p>
-    </div>
+        if (searchInput) {
+            searchInput.addEventListener("input", function () {
+                const searchValue = this.value.toLowerCase().trim();
+                let visibleCount = 0;
 
-    <div class="row g-4">
-        @if (Model != null && Model.Any())
-        {
-            @foreach (var eventItem in Model)
-            {
-                var availableSeats = eventItem.Capacity - eventItem.BookedSeats;
+                eventItems.forEach(function (item) {
+                    const content = item.dataset.search || "";
+                    const matches = content.includes(searchValue);
 
-                <div class="col-md-4">
-                    <div class="card event-card h-100 border-0 shadow-sm">
-                        <div class="event-icon bg-primary-subtle">🎉</div>
+                    item.hidden = !matches;
 
-                        <div class="card-body p-4">
-                            <span class="badge bg-primary-subtle text-primary">
-                                Published Event
-                            </span>
+                    if (matches) {
+                        visibleCount++;
+                    }
+                });
 
-                            <h4 class="fw-bold mt-3">@eventItem.Title</h4>
-
-                            <p class="text-secondary">
-                                @eventItem.Description
-                            </p>
-
-                            <p class="mb-2">
-                                <strong>Date:</strong>
-                                @eventItem.EventDate.ToString("dd MMM yyyy")
-                            </p>
-
-                            <p class="mb-2">
-                                <strong>Venue:</strong>
-                                @eventItem.Venue
-                            </p>
-
-                            <p class="mb-3">
-                                <strong>Available Seats:</strong>
-                                @availableSeats
-                            </p>
-
-@if (availableSeats > 0)
-{
-    @if (User.Identity?.IsAuthenticated == true &&
-         User.IsInRole("Participant"))
-    {
-        <form asp-controller="Bookings"
-              asp-action="Book"
-              asp-route-eventId="@eventItem.EventId"
-              method="post">
-
-            @Html.AntiForgeryToken()
-
-            <button type="submit"
-                    class="btn btn-primary rounded-pill">
-                Book Now
-            </button>
-        </form>
-    }
-    else if (User.Identity?.IsAuthenticated != true)
-    {
-        <a asp-controller="Account"
-           asp-action="Login"
-           class="btn btn-primary rounded-pill">
-            Login to Book
-        </a>
-    }
-}
-else
-{
-    <button class="btn btn-secondary rounded-pill" disabled>
-        Fully Booked
-    </button>
-}
-                        </div>
-                    </div>
-                </div>
-            }
+                if (noResults) {
+                    noResults.hidden = visibleCount !== 0;
+                }
+            });
         }
-        else
-        {
-            <div class="col-12 text-center py-4">
-                <h5>No published events available right now.</h5>
-                <p class="text-secondary">
-                    Please check again later for upcoming events.
-                </p>
-            </div>
-        }
-    </div>
-</section>
-
-
-<section id="about" class="about-section py-5">
-    <div class="container text-center">
-        <h2 class="fw-bold mb-3">Why Choose EventHub?</h2>
-        <p class="text-secondary mb-5">
-            A simple platform to discover, organize and manage events.
-        </p>
-
-        <div class="row g-4">
-            <div class="col-md-4">
-                <h1 class="text-primary">01</h1>
-                <h5 class="fw-bold">Discover Events</h5>
-                <p class="text-secondary">
-                    Find upcoming events in one convenient place.
-                </p>
-            </div>
-
-            <div class="col-md-4">
-                <h1 class="text-primary">02</h1>
-                <h5 class="fw-bold">Easy Registration</h5>
-                <p class="text-secondary">
-                    Register and manage your event bookings easily.
-                </p>
-            </div>
-
-            <div class="col-md-4">
-                <h1 class="text-primary">03</h1>
-                <h5 class="fw-bold">Manage Everything</h5>
-                <p class="text-secondary">
-                    Organizers can create and manage their events.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
+    </script>
+}
