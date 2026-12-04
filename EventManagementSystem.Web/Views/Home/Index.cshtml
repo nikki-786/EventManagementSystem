@@ -1,5 +1,4 @@
-﻿
-@model List<EventManagementSystem.Web.Models.Event>
+﻿@model List<EventManagementSystem.Web.Models.Event>
 
 @{
     ViewData["Title"] = "Discover Events";
@@ -92,11 +91,23 @@
 
     @if (Model != null && Model.Any())
     {
-        <div class="event-search mb-4">
+        <div class="event-toolbar mb-4">
             <input type="text"
                    id="eventSearch"
                    class="form-control"
                    placeholder="Search events by title, description or venue..." />
+
+            <select id="eventSort" class="form-select">
+                <option value="date">Soonest first</option>
+                <option value="seats">Most seats left</option>
+            </select>
+        </div>
+
+        <div class="filter-chips mb-4" id="filterChips">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="open">Open</button>
+            <button type="button" class="chip" data-filter="almost">Almost full</button>
+            <button type="button" class="chip" data-filter="full">Fully booked</button>
         </div>
 
         <div class="row g-4" id="eventContainer">
@@ -105,8 +116,14 @@
                 var eventItem = Model[i];
                 var availableSeats = eventItem.Capacity - eventItem.BookedSeats;
                 var image = eventImages[i % eventImages.Length];
+                var percent = eventItem.Capacity > 0 ? (int)Math.Round(eventItem.BookedSeats * 100.0 / eventItem.Capacity) : 0;
+                var statusKey = availableSeats <= 0 ? "full" : (percent >= 80 ? "almost" : "open");
+                var statusText = statusKey == "full" ? "Fully Booked" : (statusKey == "almost" ? "Almost Full" : "Open for Booking");
 
                 <div class="col-md-6 col-lg-4 event-search-item"
+                     data-status="@statusKey"
+                     data-date="@eventItem.EventDate.ToString("yyyyMMdd")"
+                     data-seats="@availableSeats"
                      data-search="@($"{eventItem.Title} {eventItem.Description} {eventItem.Venue}".ToLower())">
 
                     <div class="event-card-modern h-100">
@@ -115,8 +132,8 @@
                                  alt="@eventItem.Title"
                                  class="event-image" />
 
-                            <span class="event-status">
-                                Upcoming Event
+                            <span class="event-status @statusKey">
+                                @statusText
                             </span>
                         </div>
 
@@ -137,11 +154,16 @@
                                     <span>📍</span>
                                     @eventItem.Venue
                                 </p>
+                            </div>
 
-                                <p>
-                                    <span>🎟️</span>
-                                    @availableSeats seats available
-                                </p>
+                            <div class="seat-meter">
+                                <div class="seat-meter-text">
+                                    <span>🎟️ @availableSeats left</span>
+                                    <span>@eventItem.BookedSeats / @eventItem.Capacity booked</span>
+                                </div>
+                                <div class="seat-bar">
+                                    <div class="seat-bar-fill @statusKey" style="width:@percent%"></div>
+                                </div>
                             </div>
 
                             <div class="event-action">
@@ -196,7 +218,7 @@
         <div id="noSearchResults" class="text-center py-5" hidden>
             <h4>No matching events found</h4>
             <p class="text-secondary">
-                Try searching with another event name or venue.
+                Try another search, filter or venue.
             </p>
         </div>
     }
@@ -281,29 +303,61 @@
 @section Scripts {
     <script>
         const searchInput = document.getElementById("eventSearch");
-        const eventItems = document.querySelectorAll(".event-search-item");
+        const sortSelect = document.getElementById("eventSort");
+        const container = document.getElementById("eventContainer");
         const noResults = document.getElementById("noSearchResults");
+        const chips = document.querySelectorAll("#filterChips .chip");
+        let activeFilter = "all";
 
-        if (searchInput) {
-            searchInput.addEventListener("input", function () {
-                const searchValue = this.value.toLowerCase().trim();
-                let visibleCount = 0;
+        function applyFilters() {
+            const q = (searchInput?.value || "").toLowerCase().trim();
+            let visible = 0;
 
-                eventItems.forEach(function (item) {
-                    const content = item.dataset.search || "";
-                    const matches = content.includes(searchValue);
+            document.querySelectorAll(".event-search-item").forEach(function (item) {
+                const matchText = (item.dataset.search || "").includes(q);
+                const matchStatus = activeFilter === "all" || item.dataset.status === activeFilter;
 
-                    item.hidden = !matches;
+                item.hidden = !(matchText && matchStatus);
 
-                    if (matches) {
-                        visibleCount++;
-                    }
-                });
-
-                if (noResults) {
-                    noResults.hidden = visibleCount !== 0;
+                if (!item.hidden) {
+                    visible++;
                 }
             });
+
+            if (noResults) {
+                noResults.hidden = visible !== 0;
+            }
         }
+
+        function applySort() {
+            const items = Array.from(document.querySelectorAll(".event-search-item"));
+
+            items.sort(function (a, b) {
+                return sortSelect.value === "seats"
+                    ? b.dataset.seats - a.dataset.seats
+                    : a.dataset.date - b.dataset.date;
+            });
+
+            items.forEach(function (item) {
+                container.appendChild(item);
+            });
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener("input", applyFilters);
+        }
+
+        if (sortSelect) {
+            sortSelect.addEventListener("change", applySort);
+        }
+
+        chips.forEach(function (chip) {
+            chip.addEventListener("click", function () {
+                chips.forEach(function (c) { c.classList.remove("active"); });
+                chip.classList.add("active");
+                activeFilter = chip.dataset.filter;
+                applyFilters();
+            });
+        });
     </script>
 }
