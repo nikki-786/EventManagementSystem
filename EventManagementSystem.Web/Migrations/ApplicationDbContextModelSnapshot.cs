@@ -65,6 +65,15 @@ namespace EventManagementSystem.Web.Migrations
                     b.Property<DateTime>("EventDate")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ImageOption")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ImagePath")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("TEXT");

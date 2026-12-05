@@ -117,6 +117,26 @@ await using (var scope = app.Services.CreateAsyncScope())
             db.Users.Add(admin);
             await db.SaveChangesAsync();
         }
+        else
+{
+    var passwordHasher = new PasswordHasher<User>();
+
+    var verificationResult = passwordHasher.VerifyHashedPassword(
+        existingAdmin,
+        existingAdmin.PasswordHash,
+        adminPassword
+    );
+
+    if (verificationResult == PasswordVerificationResult.Failed)
+    {
+        existingAdmin.PasswordHash = passwordHasher.HashPassword(
+            existingAdmin,
+            adminPassword
+        );
+
+        await db.SaveChangesAsync();
+    }
+}
     }
 }
 

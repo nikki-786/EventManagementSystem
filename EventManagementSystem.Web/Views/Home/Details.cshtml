@@ -30,7 +30,25 @@
         </a>
 
         <div class="event-detail-cover">
-            <img src="@image" alt="@Model.Title" />
+
+            @if (Model.ImageOption == "Custom" &&
+                 !string.IsNullOrWhiteSpace(Model.ImagePath))
+            {
+                <img src="@Model.ImagePath" alt="@Model.Title" />
+            }
+            else if (Model.ImageOption != "None" &&
+                     Model.ImageOption != "Custom")
+            {
+                <img src="@image" alt="@Model.Title" />
+            }
+            else
+            {
+                <div style="height:100%; min-height:300px; width:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; background:linear-gradient(135deg,#172554,#4338ca,#7c3aed); color:white; text-align:center; padding:30px;">
+                    <span style="font-size:56px;">🎟️</span>
+                    <strong style="font-size:28px; margin-top:12px;">EventHub</strong>
+                    <span style="font-size:15px; opacity:.85; margin-top:8px;">An experience awaits</span>
+                </div>
+            }
 
             <div class="event-cover-overlay">
                 <span class="event-cover-label">EVENTHUB PRESENTS</span>

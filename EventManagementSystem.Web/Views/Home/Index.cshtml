@@ -163,9 +163,28 @@
                                asp-route-id="@eventItem.EventId"
                                aria-label="View details for @eventItem.Title">
 
-                                <img src="@image"
-                                     alt="@eventItem.Title"
-                                     class="event-image" />
+                                @if (eventItem.ImageOption == "Custom" &&
+                                     !string.IsNullOrWhiteSpace(eventItem.ImagePath))
+                                {
+                                    <img src="@eventItem.ImagePath"
+                                         alt="@eventItem.Title"
+                                         class="event-image" />
+                                }
+                                else if (eventItem.ImageOption != "None" &&
+                                         eventItem.ImageOption != "Custom")
+                                {
+                                    <img src="@image"
+                                         alt="@eventItem.Title"
+                                         class="event-image" />
+                                }
+                                else
+                                {
+                                    <div style="height:220px; width:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; background:linear-gradient(135deg,#172554,#4338ca,#7c3aed); color:white; text-align:center; padding:20px;">
+                                        <span style="font-size:42px;">🎟️</span>
+                                        <strong style="font-size:20px; margin-top:10px;">EventHub</strong>
+                                        <span style="font-size:13px; opacity:.85; margin-top:5px;">An experience awaits</span>
+                                    </div>
+                                }
                             </a>
 
                             <span class="event-status @statusKey">

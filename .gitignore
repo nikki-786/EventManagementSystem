@@ -487,3 +487,5 @@ $RECYCLE.BIN/
 *.sqlite3
 *.db-shm
 *.db-wal
+# User-uploaded event images
+/EventManagementSystem.Web/wwwroot/uploads/
