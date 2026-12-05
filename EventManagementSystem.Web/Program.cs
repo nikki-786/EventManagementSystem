@@ -1,7 +1,9 @@
+
 using Microsoft.AspNetCore.Authentication.Cookies;
 using System.Text;
 using EventManagementSystem.Web.Data;
 using EventManagementSystem.Web.Models;
+using EventManagementSystem.Web.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -12,13 +14,15 @@ var builder = WebApplication.CreateBuilder(args);
 // Register MVC services
 builder.Services.AddControllersWithViews();
 
+// Register Event Image Service
+builder.Services.AddScoped<EventImageService>();
+
 // Register SQLite database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
-
 
 // Register JWT and Cookie authentication
 builder.Services.AddAuthentication(options =>
@@ -69,7 +73,6 @@ builder.Services.AddAuthentication(options =>
     options.ExpireTimeSpan = TimeSpan.FromHours(1);
     options.SlidingExpiration = true;
 });
-
 
 // Register authorization
 builder.Services.AddAuthorization();
@@ -124,6 +127,10 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Serve uploaded images from wwwroot
+app.UseStaticFiles();
+
 app.UseRouting();
 
 app.UseAuthentication();

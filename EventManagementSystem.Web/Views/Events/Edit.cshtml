@@ -1,8 +1,9 @@
 
-@model EventManagementSystem.Web.DTOs.CreateEventRequest
+@model EventManagementSystem.Web.Models.EventFormViewModel
 
 @{
     ViewData["Title"] = "Edit Event";
+    var currentImage = ViewBag.CurrentImagePath as string;
 }
 
 <div class="container py-5">
@@ -10,15 +11,17 @@
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-body p-4 p-md-5">
+
                     <h2 class="fw-bold mb-2">Edit Event</h2>
                     <p class="text-secondary mb-4">
-                        Update the event details below.
+                        Update your event details and cover image.
                     </p>
 
                     <form asp-controller="Events"
                           asp-action="Edit"
                           asp-route-id="@ViewBag.EventId"
-                          method="post">
+                          method="post"
+                          enctype="multipart/form-data">
 
                         @Html.AntiForgeryToken()
 
@@ -84,7 +87,101 @@
                                   class="text-danger"></span>
                         </div>
 
-                        <div class="d-flex gap-2">
+                        <hr class="my-4" />
+
+                        <h5 class="fw-bold mb-3">Event Cover Image</h5>
+
+                        @if (!string.IsNullOrWhiteSpace(currentImage))
+                        {
+                            <div class="mb-3">
+                                <p class="fw-semibold mb-2">Current uploaded image</p>
+                                <img src="@currentImage"
+                                     alt="Current event cover"
+                                     class="img-fluid rounded-3"
+                                     style="max-height:220px; width:100%; object-fit:cover;" />
+                                <p class="form-text">
+                                    Your existing image will be preserved if you keep Custom selected and don't upload another image.
+                                </p>
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       asp-for="ImageOption"
+                                       value="Automatic"
+                                       id="imageAutomatic" />
+                                <label class="form-check-label"
+                                       for="imageAutomatic">
+                                    <strong>Automatic image</strong>
+                                    <span class="text-secondary">
+                                        — Use EventHub's existing images.
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div class="form-check mb-2">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       asp-for="ImageOption"
+                                       value="Custom"
+                                       id="imageCustom" />
+                                <label class="form-check-label"
+                                       for="imageCustom">
+                                    <strong>Custom image</strong>
+                                    <span class="text-secondary">
+                                        — Keep or replace your uploaded image.
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       asp-for="ImageOption"
+                                       value="None"
+                                       id="imageNone" />
+                                <label class="form-check-label"
+                                       for="imageNone">
+                                    <strong>No image</strong>
+                                </label>
+                            </div>
+
+                            <span asp-validation-for="ImageOption"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div id="customImageSection" class="mb-4" hidden>
+                            <label asp-for="ImageFile"
+                                   class="form-label fw-semibold">
+                                Upload New Image (Optional)
+                            </label>
+
+                            <input asp-for="ImageFile"
+                                   type="file"
+                                   class="form-control"
+                                   accept=".jpg,.jpeg,.png,.webp"
+                                   id="ImageFile" />
+
+                            <div class="form-text">
+                                Leave empty to keep the existing image.
+                                JPG, PNG or WEBP. Maximum size: 5 MB.
+                            </div>
+
+                            <span asp-validation-for="ImageFile"
+                                  class="text-danger"></span>
+
+                            <div class="mt-3" id="imagePreviewContainer" hidden>
+                                <p class="fw-semibold mb-2">New Image Preview</p>
+                                <img id="imagePreview"
+                                     alt="New event cover preview"
+                                     class="img-fluid rounded-3"
+                                     style="max-height:250px; width:100%; object-fit:cover;" />
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 flex-wrap">
                             <button type="submit"
                                     class="btn btn-primary btn-lg rounded-pill px-4">
                                 Save Changes
@@ -96,6 +193,7 @@
                                 Cancel
                             </a>
                         </div>
+
                     </form>
                 </div>
             </div>
@@ -105,4 +203,71 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const automatic = document.getElementById("imageAutomatic");
+            const custom = document.getElementById("imageCustom");
+            const none = document.getElementById("imageNone");
+
+            const section = document.getElementById("customImageSection");
+            const fileInput = document.getElementById("ImageFile");
+            const previewContainer = document.getElementById("imagePreviewContainer");
+            const preview = document.getElementById("imagePreview");
+
+            let previewUrl = null;
+
+            function updateImageOption() {
+                section.hidden = !custom.checked;
+
+                if (!custom.checked) {
+                    fileInput.value = "";
+                    previewContainer.hidden = true;
+
+                    if (previewUrl) {
+                        URL.revokeObjectURL(previewUrl);
+                        previewUrl = null;
+                    }
+                }
+            }
+
+            [automatic, custom, none].forEach(function (radio) {
+                radio.addEventListener("change", updateImageOption);
+            });
+
+            fileInput.addEventListener("change", function () {
+                const file = fileInput.files[0];
+
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                    previewUrl = null;
+                }
+
+                if (!file) {
+                    previewContainer.hidden = true;
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    alert("Image size cannot exceed 5 MB.");
+                    fileInput.value = "";
+                    previewContainer.hidden = true;
+                    return;
+                }
+
+                if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                    alert("Please select a JPG, PNG or WEBP image.");
+                    fileInput.value = "";
+                    previewContainer.hidden = true;
+                    return;
+                }
+
+                previewUrl = URL.createObjectURL(file);
+                preview.src = previewUrl;
+                previewContainer.hidden = false;
+            });
+
+            updateImageOption();
+        });
+    </script>
 }

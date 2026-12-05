@@ -1,4 +1,3 @@
-
 using System.ComponentModel.DataAnnotations;
 
 namespace EventManagementSystem.Web.Models
@@ -31,5 +30,12 @@ namespace EventManagementSystem.Web.Models
         public string Status { get; set; } = "Draft";
 
         public int CreatedByUserId { get; set; }
+
+        [Required]
+        [MaxLength(20)]
+        public string ImageOption { get; set; } = "Automatic";
+
+        [MaxLength(500)]
+        public string? ImagePath { get; set; }
     }
 }
