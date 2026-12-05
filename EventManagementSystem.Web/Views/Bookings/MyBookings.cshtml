@@ -9,7 +9,7 @@
     <div class="mb-4">
         <h2 class="fw-bold">My Bookings</h2>
         <p class="text-secondary">
-            View and manage your event registrations.
+            View your registrations and access your event tickets.
         </p>
     </div>
 
@@ -29,82 +29,101 @@
 
     @if (Model != null && Model.Any())
     {
-        <div class="card border-0 shadow-sm rounded-4">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="p-3">Event Name</th>
-                            <th>Date</th>
-                            <th>Venue</th>
-                            <th>Booking Date</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
+        <div class="row g-4">
+            @foreach (var booking in Model)
+            {
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-body p-4">
+                            <div class="row align-items-center g-4">
 
-                    <tbody>
-                        @foreach (var booking in Model)
-                        {
-                            <tr>
-                                <td class="p-3 fw-semibold">
-                                    @(booking.Event?.Title ?? "Event unavailable")
-                                </td>
+                                <div class="col-lg-7">
+                                    <h5 class="fw-bold mb-3">
+                                        @(booking.Event?.Title ?? "Event unavailable")
+                                    </h5>
 
-                                <td>
-                                    @(booking.Event?.EventDate.ToString("dd MMM yyyy") ?? "N/A")
-                                </td>
+                                    <p class="mb-2">
+                                        <strong>Date:</strong>
+                                        @(booking.Event?.EventDate.ToString("dd MMM yyyy") ?? "N/A")
+                                    </p>
 
-                                <td>
-                                    @(booking.Event?.Venue ?? "N/A")
-                                </td>
+                                    <p class="mb-2">
+                                        <strong>Venue:</strong>
+                                        @(booking.Event?.Venue ?? "N/A")
+                                    </p>
 
-                                <td>
-                                    @booking.BookingDate.ToString("dd MMM yyyy")
-                                </td>
+                                    <p class="mb-2">
+                                        <strong>Booking Date:</strong>
+                                        @booking.BookingDate.ToString("dd MMM yyyy")
+                                    </p>
 
-                                <td>
-                                    @if (booking.Status == "Confirmed")
-                                    {
-                                        <span class="badge bg-success">
-                                            Confirmed
+                                    <p class="mb-2">
+                                        <strong>Ticket Number:</strong>
+                                        <span class="text-primary fw-semibold">
+                                            @booking.TicketNumber
                                         </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">
-                                            @booking.Status
-                                        </span>
-                                    }
-                                </td>
+                                    </p>
 
-                                <td>
+                                    <p class="mb-3">
+                                        <strong>Status:</strong>
+
+                                        @if (booking.Status == "Confirmed")
+                                        {
+                                            <span class="badge bg-success">
+                                                Confirmed
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @booking.Status
+                                            </span>
+                                        }
+                                    </p>
+
                                     @if (booking.Status == "Confirmed")
                                     {
                                         <form asp-controller="Bookings"
                                               asp-action="Cancel"
                                               asp-route-id="@booking.BookingId"
                                               method="post">
+
                                             @Html.AntiForgeryToken()
 
                                             <button type="submit"
-                                                    class="btn btn-sm btn-outline-danger">
+                                                    class="btn btn-outline-danger btn-sm"
+                                                    onclick="return confirm('Are you sure you want to cancel this booking?');">
                                                 Cancel Booking
                                             </button>
                                         </form>
                                     }
-                                    else
-                                    {
-                                        <span class="text-secondary">
-                                            No action
-                                        </span>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+                                </div>
+
+                                @if (booking.Status == "Confirmed")
+                                {
+                                    <div class="col-lg-5 text-center">
+                                        <div class="border rounded-4 p-3">
+                                            <h6 class="fw-bold mb-3">
+                                                Your Event Ticket
+                                            </h6>
+
+                                            <img src="@Url.Action("QrCode", "Bookings", new { id = booking.BookingId })"
+                                                 alt="Ticket QR Code"
+                                                 width="180"
+                                                 height="180"
+                                                 class="img-fluid mb-2" />
+
+                                            <p class="text-secondary small mb-0">
+                                                Keep this QR code ready for ticket verification.
+                                            </p>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
         </div>
     }
     else

@@ -5,6 +5,7 @@ using EventManagementSystem.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using QRCoder;
 
 namespace EventManagementSystem.Web.Controllers
 {
@@ -32,6 +33,42 @@ namespace EventManagementSystem.Web.Controllers
                 .ToListAsync();
 
             return View(bookings);
+        }
+
+        public async Task<IActionResult> QrCode(int id)
+        {
+            var userIdValue = User.FindFirstValue(
+                ClaimTypes.NameIdentifier
+            );
+
+            if (!int.TryParse(userIdValue, out int userId))
+                return Challenge();
+
+            var booking = await _context.Bookings
+                .AsNoTracking()
+                .FirstOrDefaultAsync(b =>
+                    b.BookingId == id &&
+                    b.UserId == userId &&
+                    b.Status == "Confirmed"
+                );
+
+            if (booking == null ||
+                string.IsNullOrWhiteSpace(booking.TicketNumber))
+            {
+                return NotFound();
+            }
+
+            using var qrGenerator = new QRCodeGenerator();
+
+            using var qrData = qrGenerator.CreateQrCode(
+                booking.TicketNumber,
+                QRCodeGenerator.ECCLevel.Q
+            );
+
+            var qrCode = new PngByteQRCode(qrData);
+            byte[] qrBytes = qrCode.GetGraphic(20);
+
+            return File(qrBytes, "image/png");
         }
 
         [HttpPost]
@@ -66,6 +103,19 @@ namespace EventManagementSystem.Web.Controllers
             await using var transaction =
                 await _context.Database.BeginTransactionAsync();
 
+            var alreadyBooked = await _context.Bookings
+                .AnyAsync(b => b.EventId == eventId
+                            && b.UserId == userId
+                            && b.Status == "Confirmed");
+
+            if (alreadyBooked)
+            {
+                TempData["BookingError"] =
+                    "You have already booked this event.";
+
+                return RedirectToAction("Index", "Home", null, "events");
+            }
+
             var seatTaken = await _context.Events
                 .Where(e => e.EventId == eventId
                          && e.Status == "Published"
@@ -85,32 +135,23 @@ namespace EventManagementSystem.Web.Controllers
                 return RedirectToAction("Index", "Home", null, "events");
             }
 
-            var alreadyBooked = await _context.Bookings
-                .AnyAsync(b => b.EventId == eventId
-                            && b.UserId == userId
-                            && b.Status == "Confirmed");
-
-            if (alreadyBooked)
-            {
-                TempData["BookingError"] =
-                    "You have already booked this event.";
-
-                return RedirectToAction("Index", "Home", null, "events");
-            }
+            var ticketNumber =
+                "EH-" + Guid.NewGuid().ToString("N").ToUpperInvariant();
 
             _context.Bookings.Add(new Booking
             {
                 UserId = userId,
                 EventId = eventId,
                 BookingDate = DateTime.UtcNow,
-                Status = "Confirmed"
+                Status = "Confirmed",
+                TicketNumber = ticketNumber
             });
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
             TempData["BookingSuccess"] =
-                $"You're booked for {eventInfo.Title}!";
+                $"You're booked for {eventInfo.Title}! Your ticket number is {ticketNumber}.";
 
             return RedirectToAction("Index", "Home", null, "events");
         }

@@ -14,7 +14,7 @@
 
                     <h2 class="fw-bold mb-2">Edit Event</h2>
                     <p class="text-secondary mb-4">
-                        Update your event details and cover image.
+                        Update your event details, ticket pricing and cover image.
                     </p>
 
                     <form asp-controller="Events"
@@ -29,61 +29,110 @@
                              class="text-danger mb-3"></div>
 
                         <div class="mb-3">
-                            <label asp-for="Title"
-                                   class="form-label fw-semibold">
+                            <label asp-for="Title" class="form-label fw-semibold">
                                 Event Title
                             </label>
-                            <input asp-for="Title"
-                                   class="form-control form-control-lg" />
-                            <span asp-validation-for="Title"
-                                  class="text-danger"></span>
+                            <input asp-for="Title" class="form-control form-control-lg" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="Description"
-                                   class="form-label fw-semibold">
+                            <label asp-for="Description" class="form-label fw-semibold">
                                 Description
                             </label>
                             <textarea asp-for="Description"
                                       class="form-control"
                                       rows="4"></textarea>
-                            <span asp-validation-for="Description"
-                                  class="text-danger"></span>
+                            <span asp-validation-for="Description" class="text-danger"></span>
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="EventDate"
-                                   class="form-label fw-semibold">
+                            <label asp-for="EventDate" class="form-label fw-semibold">
                                 Event Date and Time
                             </label>
                             <input asp-for="EventDate"
                                    type="datetime-local"
                                    class="form-control form-control-lg" />
-                            <span asp-validation-for="EventDate"
-                                  class="text-danger"></span>
+                            <span asp-validation-for="EventDate" class="text-danger"></span>
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="Venue"
-                                   class="form-label fw-semibold">
+                            <label asp-for="Venue" class="form-label fw-semibold">
                                 Venue
                             </label>
-                            <input asp-for="Venue"
-                                   class="form-control form-control-lg" />
-                            <span asp-validation-for="Venue"
-                                  class="text-danger"></span>
+                            <input asp-for="Venue" class="form-control form-control-lg" />
+                            <span asp-validation-for="Venue" class="text-danger"></span>
                         </div>
 
                         <div class="mb-4">
-                            <label asp-for="Capacity"
-                                   class="form-label fw-semibold">
+                            <label asp-for="Capacity" class="form-label fw-semibold">
                                 Total Seats
                             </label>
                             <input asp-for="Capacity"
                                    type="number"
                                    min="1"
                                    class="form-control form-control-lg" />
-                            <span asp-validation-for="Capacity"
+                            <span asp-validation-for="Capacity" class="text-danger"></span>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <h5 class="fw-bold mb-3">Ticket Pricing</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Select Ticket Type
+                            </label>
+
+                            <div class="form-check mb-2">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       asp-for="IsPaid"
+                                       value="false"
+                                       id="ticketFree" />
+                                <label class="form-check-label" for="ticketFree">
+                                    <strong>Free Event</strong>
+                                    <span class="text-secondary">— No ticket charge.</span>
+                                </label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       asp-for="IsPaid"
+                                       value="true"
+                                       id="ticketPaid" />
+                                <label class="form-check-label" for="ticketPaid">
+                                    <strong>Paid Event</strong>
+                                    <span class="text-secondary">— Set a ticket price in INR.</span>
+                                </label>
+                            </div>
+
+                            <span asp-validation-for="IsPaid" class="text-danger"></span>
+                        </div>
+
+                        <div id="ticketPriceSection" class="mb-4" hidden>
+                            <label asp-for="TicketPrice"
+                                   class="form-label fw-semibold">
+                                Ticket Price (₹)
+                            </label>
+
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text">₹</span>
+                                <input asp-for="TicketPrice"
+                                       type="number"
+                                       min="0.01"
+                                       max="1000000"
+                                       step="0.01"
+                                       class="form-control"
+                                       id="TicketPrice" />
+                            </div>
+
+                            <div class="form-text">
+                                Enter an amount greater than ₹0.
+                            </div>
+
+                            <span asp-validation-for="TicketPrice"
                                   class="text-danger"></span>
                         </div>
 
@@ -112,12 +161,9 @@
                                        asp-for="ImageOption"
                                        value="Automatic"
                                        id="imageAutomatic" />
-                                <label class="form-check-label"
-                                       for="imageAutomatic">
+                                <label class="form-check-label" for="imageAutomatic">
                                     <strong>Automatic image</strong>
-                                    <span class="text-secondary">
-                                        — Use EventHub's existing images.
-                                    </span>
+                                    <span class="text-secondary">— Use EventHub's existing images.</span>
                                 </label>
                             </div>
 
@@ -127,12 +173,9 @@
                                        asp-for="ImageOption"
                                        value="Custom"
                                        id="imageCustom" />
-                                <label class="form-check-label"
-                                       for="imageCustom">
+                                <label class="form-check-label" for="imageCustom">
                                     <strong>Custom image</strong>
-                                    <span class="text-secondary">
-                                        — Keep or replace your uploaded image.
-                                    </span>
+                                    <span class="text-secondary">— Keep or replace your uploaded image.</span>
                                 </label>
                             </div>
 
@@ -142,19 +185,16 @@
                                        asp-for="ImageOption"
                                        value="None"
                                        id="imageNone" />
-                                <label class="form-check-label"
-                                       for="imageNone">
+                                <label class="form-check-label" for="imageNone">
                                     <strong>No image</strong>
                                 </label>
                             </div>
 
-                            <span asp-validation-for="ImageOption"
-                                  class="text-danger"></span>
+                            <span asp-validation-for="ImageOption" class="text-danger"></span>
                         </div>
 
                         <div id="customImageSection" class="mb-4" hidden>
-                            <label asp-for="ImageFile"
-                                   class="form-label fw-semibold">
+                            <label asp-for="ImageFile" class="form-label fw-semibold">
                                 Upload New Image (Optional)
                             </label>
 
@@ -169,8 +209,7 @@
                                 JPG, PNG or WEBP. Maximum size: 5 MB.
                             </div>
 
-                            <span asp-validation-for="ImageFile"
-                                  class="text-danger"></span>
+                            <span asp-validation-for="ImageFile" class="text-danger"></span>
 
                             <div class="mt-3" id="imagePreviewContainer" hidden>
                                 <p class="fw-semibold mb-2">New Image Preview</p>
@@ -206,6 +245,28 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+
+            // Ticket pricing
+            const ticketFree = document.getElementById("ticketFree");
+            const ticketPaid = document.getElementById("ticketPaid");
+            const ticketPriceSection = document.getElementById("ticketPriceSection");
+            const ticketPrice = document.getElementById("TicketPrice");
+
+            function updateTicketOption() {
+                ticketPriceSection.hidden = !ticketPaid.checked;
+
+                if (ticketFree.checked) {
+                    ticketPrice.value = "0";
+                }
+            }
+
+            [ticketFree, ticketPaid].forEach(function (radio) {
+                radio.addEventListener("change", updateTicketOption);
+            });
+
+            updateTicketOption();
+
+            // Event image
             const automatic = document.getElementById("imageAutomatic");
             const custom = document.getElementById("imageCustom");
             const none = document.getElementById("imageNone");

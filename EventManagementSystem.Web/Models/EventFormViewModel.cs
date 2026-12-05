@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
 
@@ -21,6 +22,12 @@ namespace EventManagementSystem.Web.Models
 
         [Range(1, 100000)]
         public int Capacity { get; set; }
+
+        public bool IsPaid { get; set; } = false;
+
+        [Range(typeof(decimal), "0", "1000000",
+            ErrorMessage = "Ticket price must be between ₹0 and ₹10,00,000.")]
+        public decimal TicketPrice { get; set; } = 0;
 
         [Required]
         [RegularExpression(

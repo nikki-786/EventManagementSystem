@@ -58,6 +58,19 @@ public class EventsController : Controller
             );
         }
 
+        if (request.IsPaid && request.TicketPrice <= 0)
+        {
+            ModelState.AddModelError(
+                nameof(request.TicketPrice),
+                "Paid events must have a ticket price greater than ₹0."
+            );
+        }
+
+        if (!request.IsPaid)
+        {
+            request.TicketPrice = 0;
+        }
+
         if (!ModelState.IsValid)
             return View(request);
 
@@ -85,7 +98,9 @@ public class EventsController : Controller
             BookedSeats = 0,
             Status = "Draft",
             CreatedByUserId = userId,
-            ImageOption = request.ImageOption
+            ImageOption = request.ImageOption,
+            IsPaid = request.IsPaid,
+            TicketPrice = request.IsPaid ? request.TicketPrice : 0
         };
 
         if (request.ImageOption == "Custom")
@@ -138,7 +153,9 @@ public class EventsController : Controller
             EventDate = existingEvent.EventDate,
             Venue = existingEvent.Venue,
             Capacity = existingEvent.Capacity,
-            ImageOption = existingEvent.ImageOption
+            ImageOption = existingEvent.ImageOption,
+            IsPaid = existingEvent.IsPaid,
+            TicketPrice = existingEvent.TicketPrice
         };
 
         ViewBag.EventId = id;
@@ -182,6 +199,19 @@ public class EventsController : Controller
             );
         }
 
+        if (request.IsPaid && request.TicketPrice <= 0)
+        {
+            ModelState.AddModelError(
+                nameof(request.TicketPrice),
+                "Paid events must have a ticket price greater than ₹0."
+            );
+        }
+
+        if (!request.IsPaid)
+        {
+            request.TicketPrice = 0;
+        }
+
         if (request.ImageOption == "Custom" &&
             request.ImageFile == null &&
             string.IsNullOrWhiteSpace(existingEvent.ImagePath))
@@ -199,7 +229,6 @@ public class EventsController : Controller
             return View(request);
 
         var oldImagePath = existingEvent.ImagePath;
-
         string? newImagePath = existingEvent.ImagePath;
 
         if (request.ImageOption == "Custom" &&
@@ -234,6 +263,10 @@ public class EventsController : Controller
         existingEvent.Capacity = request.Capacity;
         existingEvent.ImageOption = request.ImageOption;
         existingEvent.ImagePath = newImagePath;
+        existingEvent.IsPaid = request.IsPaid;
+        existingEvent.TicketPrice = request.IsPaid
+            ? request.TicketPrice
+            : 0;
 
         await _context.SaveChangesAsync();
 

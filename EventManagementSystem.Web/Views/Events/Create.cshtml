@@ -13,7 +13,7 @@
 
                     <h2 class="fw-bold mb-2">Create New Event</h2>
                     <p class="text-secondary mb-4">
-                        Enter your event details and choose a cover image.
+                        Enter your event details, ticket pricing and cover image.
                     </p>
 
                     <form asp-controller="Events"
@@ -85,6 +85,69 @@
                                    placeholder="Enter total seats" />
                             <span asp-validation-for="Capacity"
                                   class="text-danger"></span>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <h5 class="fw-bold mb-3">Ticket Pricing</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Select Ticket Type
+                            </label>
+
+                            <div class="form-check mb-2">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       asp-for="IsPaid"
+                                       value="false"
+                                       id="freeEvent" />
+                                <label class="form-check-label" for="freeEvent">
+                                    <strong>Free Event</strong>
+                                    <span class="text-secondary">
+                                        — Participants can book for free.
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       asp-for="IsPaid"
+                                       value="true"
+                                       id="paidEvent" />
+                                <label class="form-check-label" for="paidEvent">
+                                    <strong>Paid Event</strong>
+                                    <span class="text-secondary">
+                                        — Set a ticket price in INR.
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="ticketPriceSection" class="mb-4" hidden>
+                            <label asp-for="TicketPrice"
+                                   class="form-label fw-semibold">
+                                Ticket Price (₹)
+                            </label>
+
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text">₹</span>
+                                <input asp-for="TicketPrice"
+                                       type="number"
+                                       min="0.01"
+                                       max="1000000"
+                                       step="0.01"
+                                       class="form-control"
+                                       placeholder="Enter ticket price" />
+                            </div>
+
+                            <span asp-validation-for="TicketPrice"
+                                  class="text-danger"></span>
+
+                            <div class="form-text">
+                                Enter the price per participant.
+                            </div>
                         </div>
 
                         <hr class="my-4" />
@@ -195,15 +258,28 @@
             const custom = document.getElementById("imageCustom");
             const none = document.getElementById("imageNone");
 
-            const section = document.getElementById("customImageSection");
+            const imageSection = document.getElementById("customImageSection");
             const fileInput = document.getElementById("ImageFile");
             const previewContainer = document.getElementById("imagePreviewContainer");
             const preview = document.getElementById("imagePreview");
 
+            const freeEvent = document.getElementById("freeEvent");
+            const paidEvent = document.getElementById("paidEvent");
+            const priceSection = document.getElementById("ticketPriceSection");
+            const priceInput = document.getElementById("TicketPrice");
+
             let previewUrl = null;
 
+            function updateTicketType() {
+                priceSection.hidden = !paidEvent.checked;
+
+                if (!paidEvent.checked) {
+                    priceInput.value = "0";
+                }
+            }
+
             function updateImageOption() {
-                section.hidden = !custom.checked;
+                imageSection.hidden = !custom.checked;
 
                 if (!custom.checked) {
                     fileInput.value = "";
@@ -215,6 +291,10 @@
                     }
                 }
             }
+
+            [freeEvent, paidEvent].forEach(function (radio) {
+                radio.addEventListener("change", updateTicketType);
+            });
 
             [automatic, custom, none].forEach(function (radio) {
                 radio.addEventListener("change", updateImageOption);
@@ -252,6 +332,7 @@
                 previewContainer.hidden = false;
             });
 
+            updateTicketType();
             updateImageOption();
         });
     </script>

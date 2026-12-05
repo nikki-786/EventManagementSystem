@@ -63,7 +63,10 @@ namespace EventManagementSystem.Web.Controllers
                     FullName = user.FullName,
                     Email = user.Email,
                     BookingDate = booking.BookingDate,
-                    Status = booking.Status
+                    Status = booking.Status,
+                    TicketNumber = booking.TicketNumber,
+                    IsCheckedIn = booking.IsCheckedIn,
+                    CheckedInAt = booking.CheckedInAt
                 }
             ).ToListAsync();
 
@@ -74,6 +77,100 @@ namespace EventManagementSystem.Web.Controllers
             ViewBag.BookedSeats = eventItem.BookedSeats;
 
             return View(attendees);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Scanner(int eventId)
+        {
+            var eventItem = await GetAuthorizedEvent(eventId);
+
+            if (eventItem == null)
+                return NotFound();
+
+            ViewBag.EventId = eventItem.EventId;
+            ViewBag.EventTitle = eventItem.Title;
+
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerifyTicket(
+            int eventId,
+            string ticketNumber)
+        {
+            var eventItem = await GetAuthorizedEvent(eventId);
+
+            if (eventItem == null)
+                return NotFound();
+
+            if (string.IsNullOrWhiteSpace(ticketNumber))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Please scan a valid QR code."
+                });
+            }
+
+            ticketNumber = ticketNumber.Trim();
+
+            var booking = await _context.Bookings
+                .FirstOrDefaultAsync(b =>
+                    b.EventId == eventId &&
+                    b.TicketNumber == ticketNumber);
+
+            if (booking == null)
+            {
+                return Json(new
+                {
+                    success = false,
+                    status = "Invalid",
+                    message = "Invalid ticket. This ticket does not belong to this event."
+                });
+            }
+
+            if (booking.Status != "Confirmed")
+            {
+                return Json(new
+                {
+                    success = false,
+                    status = "Cancelled",
+                    message = "This ticket has been cancelled."
+                });
+            }
+
+            var checkedInAt = DateTime.UtcNow;
+
+            var updated = await _context.Bookings
+                .Where(b =>
+                    b.BookingId == booking.BookingId &&
+                    b.Status == "Confirmed" &&
+                    !b.IsCheckedIn)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(b => b.IsCheckedIn, true)
+                    .SetProperty(b => b.CheckedInAt, checkedInAt));
+
+            if (updated == 0)
+            {
+                return Json(new
+                {
+                    success = false,
+                    status = "AlreadyCheckedIn",
+                    message = "This ticket has already been used for check-in."
+                });
+            }
+
+            return Json(new
+            {
+                success = true,
+                status = "Valid",
+                message = "Ticket verified! Check-in successful.",
+                eventName = eventItem.Title,
+                ticketNumber = booking.TicketNumber,
+                checkedInAt = checkedInAt.ToLocalTime()
+                    .ToString("dd MMM yyyy, hh:mm tt")
+            });
         }
 
         [HttpGet]
@@ -96,14 +193,17 @@ namespace EventManagementSystem.Web.Controllers
                     FullName = user.FullName,
                     Email = user.Email,
                     BookingDate = booking.BookingDate,
-                    Status = booking.Status
+                    Status = booking.Status,
+                    TicketNumber = booking.TicketNumber,
+                    IsCheckedIn = booking.IsCheckedIn,
+                    CheckedInAt = booking.CheckedInAt
                 }
             ).ToListAsync();
 
             var csv = new StringBuilder();
 
             csv.AppendLine(
-                "Booking ID,Attendee Name,Email,Booking Date,Status");
+                "Booking ID,Attendee Name,Email,Booking Date,Status,Ticket Number,Checked In,Checked In At");
 
             foreach (var attendee in attendees)
             {
@@ -113,7 +213,11 @@ namespace EventManagementSystem.Web.Controllers
                     CsvField(attendee.Email),
                     CsvField(attendee.BookingDate.ToLocalTime()
                         .ToString("dd MMM yyyy HH:mm")),
-                    CsvField(attendee.Status)
+                    CsvField(attendee.Status),
+                    CsvField(attendee.TicketNumber),
+                    CsvField(attendee.IsCheckedIn ? "Yes" : "No"),
+                    CsvField(attendee.CheckedInAt?.ToLocalTime()
+                        .ToString("dd MMM yyyy HH:mm") ?? "")
                 ));
             }
 

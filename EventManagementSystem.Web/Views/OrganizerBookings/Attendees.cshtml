@@ -6,6 +6,7 @@
 
     var confirmedCount = Model.Count(a => a.Status == "Confirmed");
     var cancelledCount = Model.Count(a => a.Status == "Cancelled");
+    var checkedInCount = Model.Count(a => a.IsCheckedIn);
     var capacity = (int)ViewBag.Capacity;
     var bookedSeats = (int)ViewBag.BookedSeats;
     var remainingSeats = Math.Max(0, capacity - bookedSeats);
@@ -48,6 +49,10 @@
                 <span>Seats Remaining</span>
                 <strong>@remainingSeats</strong>
             </div>
+            <div class="attendee-stat">
+                <span>Checked In</span>
+                <strong>@checkedInCount</strong>
+            </div>
         </div>
 
         <div class="attendees-list-header">
@@ -60,6 +65,13 @@
                 <span class="attendee-total">
                     @Model.Count registrations
                 </span>
+
+                <a asp-controller="OrganizerBookings"
+                   asp-action="Scanner"
+                   asp-route-eventId="@eventId"
+                   class="btn btn-success rounded-pill px-4">
+                    📷 QR Scanner
+                </a>
 
                 <a asp-controller="OrganizerBookings"
                    asp-action="ExportAttendees"
@@ -76,13 +88,20 @@
                 <input type="search"
                        id="attendeeSearch"
                        class="form-control attendee-search"
-                       placeholder="Search by name or email..." />
+                       placeholder="Search by name, email or ticket..." />
 
                 <select id="attendeeStatus"
                         class="form-select attendee-status-filter">
                     <option value="all">All bookings</option>
                     <option value="Confirmed">Confirmed</option>
                     <option value="Cancelled">Cancelled</option>
+                </select>
+
+                <select id="checkInStatus"
+                        class="form-select attendee-status-filter">
+                    <option value="all">All check-in statuses</option>
+                    <option value="checkedin">Checked In</option>
+                    <option value="notcheckedin">Not Checked In</option>
                 </select>
             </div>
 
@@ -93,7 +112,9 @@
                             <th>ATTENDEE</th>
                             <th>EMAIL ADDRESS</th>
                             <th>BOOKING DATE</th>
+                            <th>TICKET NUMBER</th>
                             <th>STATUS</th>
+                            <th>CHECK-IN</th>
                         </tr>
                     </thead>
 
@@ -101,15 +122,24 @@
                         @foreach (var attendee in Model)
                         {
                             <tr data-status="@attendee.Status"
-                                data-search="@($"{attendee.FullName} {attendee.Email}".ToLowerInvariant())">
+                                data-checkin="@(attendee.IsCheckedIn ? "checkedin" : "notcheckedin")"
+                                data-search="@($"{attendee.FullName} {attendee.Email} {attendee.TicketNumber}".ToLowerInvariant())">
+
                                 <td>
                                     <strong>@attendee.FullName</strong>
                                 </td>
+
                                 <td>@attendee.Email</td>
+
                                 <td>
                                     @attendee.BookingDate.ToLocalTime()
                                         .ToString("dd MMM yyyy, hh:mm tt")
                                 </td>
+
+                                <td>
+                                    <small>@attendee.TicketNumber</small>
+                                </td>
+
                                 <td>
                                     @if (attendee.Status == "Confirmed")
                                     {
@@ -121,6 +151,30 @@
                                     {
                                         <span class="attendee-status cancelled">
                                             @attendee.Status
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (attendee.Status != "Confirmed")
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                    else if (attendee.IsCheckedIn)
+                                    {
+                                        <span class="attendee-status confirmed">
+                                            ✓ Checked In
+                                        </span>
+                                        <br />
+                                        <small class="text-muted">
+                                            @attendee.CheckedInAt?.ToLocalTime()
+                                                .ToString("dd MMM, hh:mm tt")
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <span class="attendee-status cancelled">
+                                            Not Checked In
                                         </span>
                                     }
                                 </td>
@@ -154,26 +208,34 @@
         document.addEventListener("DOMContentLoaded", function () {
             const searchInput = document.getElementById("attendeeSearch");
             const statusFilter = document.getElementById("attendeeStatus");
+            const checkInFilter = document.getElementById("checkInStatus");
             const rows = document.querySelectorAll("#attendeeTableBody tr");
             const noResults = document.getElementById("attendeeNoResults");
 
-            if (!searchInput || !statusFilter) return;
+            if (!searchInput || !statusFilter || !checkInFilter) return;
 
             function filterAttendees() {
                 const searchText = searchInput.value.trim().toLowerCase();
                 const selectedStatus = statusFilter.value;
+                const selectedCheckIn = checkInFilter.value;
                 let visibleCount = 0;
 
                 rows.forEach(function (row) {
                     const attendeeText = row.dataset.search || "";
                     const attendeeStatus = row.dataset.status || "";
+                    const attendeeCheckIn = row.dataset.checkin || "";
 
                     const matchesSearch = attendeeText.includes(searchText);
                     const matchesStatus =
                         selectedStatus === "all" ||
                         attendeeStatus === selectedStatus;
 
-                    const visible = matchesSearch && matchesStatus;
+                    const matchesCheckIn =
+                        selectedCheckIn === "all" ||
+                        attendeeCheckIn === selectedCheckIn;
+
+                    const visible =
+                        matchesSearch && matchesStatus && matchesCheckIn;
 
                     row.style.display = visible ? "" : "none";
 
@@ -188,6 +250,7 @@
 
             searchInput.addEventListener("input", filterAttendees);
             statusFilter.addEventListener("change", filterAttendees);
+            checkInFilter.addEventListener("change", filterAttendees);
         });
     </script>
 }

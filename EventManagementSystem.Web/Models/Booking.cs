@@ -19,6 +19,14 @@ namespace EventManagementSystem.Web.Models
         [Required]
         public string Status { get; set; } = "Confirmed";
 
+        [Required]
+        [MaxLength(50)]
+        public string TicketNumber { get; set; } = string.Empty;
+
+        public bool IsCheckedIn { get; set; } = false;
+
+        public DateTime? CheckedInAt { get; set; }
+
         public Event? Event { get; set; }
     }
 }

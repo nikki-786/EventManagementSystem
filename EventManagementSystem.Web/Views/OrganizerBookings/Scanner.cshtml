@@ -1,0 +1,174 @@
+
+@{
+    ViewData["Title"] = "QR Ticket Scanner";
+    var eventId = (int)ViewBag.EventId;
+    var eventTitle = (string)ViewBag.EventTitle;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold">QR Ticket Scanner</h2>
+            <p class="text-muted mb-0">@eventTitle</p>
+        </div>
+        <a asp-action="Attendees"
+           asp-route-eventId="@eventId"
+           class="btn btn-outline-secondary">
+            Back to Attendees
+        </a>
+    </div>
+
+    <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+        <div class="card-body p-4">
+            <p class="text-muted text-center">
+                Ask the participant to show their EventHub ticket QR code.
+            </p>
+
+            <div id="reader" class="mb-3"></div>
+
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <button type="button" id="startButton" class="btn btn-primary">
+                    Start Camera
+                </button>
+                <button type="button" id="stopButton"
+                        class="btn btn-outline-danger" disabled>
+                    Stop Camera
+                </button>
+            </div>
+
+            <div id="result" class="alert alert-info mt-4" role="status">
+                Camera is not started. Tap Start Camera to begin.
+            </div>
+
+            <button type="button" id="nextButton"
+                    class="btn btn-success w-100 mt-2" hidden>
+                Scan Next Ticket
+            </button>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script>
+    const eventId = @eventId;
+    const reader = new Html5Qrcode("reader");
+
+    const startButton = document.getElementById("startButton");
+    const stopButton = document.getElementById("stopButton");
+    const nextButton = document.getElementById("nextButton");
+    const result = document.getElementById("result");
+
+    let cameraRunning = false;
+    let processing = false;
+
+    function showMessage(message, type) {
+        result.className = "alert alert-" + type + " mt-4";
+        result.textContent = message;
+    }
+
+    async function startScanner() {
+        if (cameraRunning) return;
+
+        try {
+            await reader.start(
+                { facingMode: "environment" },
+                {
+                    fps: 10,
+                    qrbox: { width: 250, height: 250 }
+                },
+                onScanSuccess
+            );
+
+            cameraRunning = true;
+            processing = false;
+            startButton.disabled = true;
+            stopButton.disabled = false;
+            nextButton.hidden = true;
+
+            showMessage("Camera started. Scan a participant's QR ticket.", "info");
+        } catch (error) {
+            showMessage(
+                "Could not start camera. Allow camera permission and open this page using HTTPS.",
+                "danger"
+            );
+        }
+    }
+
+    async function stopScanner() {
+        if (!cameraRunning) return;
+
+        try {
+            await reader.stop();
+        } catch (error) {
+            console.error(error);
+        }
+
+        cameraRunning = false;
+        startButton.disabled = false;
+        stopButton.disabled = true;
+    }
+
+    async function onScanSuccess(decodedText) {
+        if (processing) return;
+
+        processing = true;
+        await stopScanner();
+
+        showMessage("QR scanned. Verifying ticket...", "info");
+
+        const token = document.querySelector(
+            'input[name="__RequestVerificationToken"]'
+        ).value;
+
+        const formData = new FormData();
+        formData.append("eventId", eventId);
+        formData.append("ticketNumber", decodedText);
+        formData.append("__RequestVerificationToken", token);
+
+        try {
+            const response = await fetch(
+                '@Url.Action("VerifyTicket", "OrganizerBookings")',
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Server could not verify the ticket.");
+            }
+
+            const data = await response.json();
+
+            if (data.success) {
+                showMessage(
+                    "✓ " + data.message +
+                    " Event: " + data.eventName +
+                    " | Ticket: " + data.ticketNumber +
+                    " | Time: " + data.checkedInAt,
+                    "success"
+                );
+            } else {
+                showMessage(data.message, "danger");
+            }
+        } catch (error) {
+            showMessage(
+                error.message || "Something went wrong while verifying the ticket.",
+                "danger"
+            );
+        }
+
+        nextButton.hidden = false;
+    }
+
+    startButton.addEventListener("click", startScanner);
+    stopButton.addEventListener("click", stopScanner);
+
+    nextButton.addEventListener("click", () => {
+        processing = false;
+        startScanner();
+    });
+</script>

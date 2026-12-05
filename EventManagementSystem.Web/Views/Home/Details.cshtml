@@ -18,6 +18,10 @@
     var bookingPercentage = Model.Capacity > 0
         ? (int)Math.Round(Model.BookedSeats * 100.0 / Model.Capacity)
         : 0;
+
+    var ticketPrice = Model.IsPaid
+        ? $"₹{Model.TicketPrice:0.##}"
+        : "FREE";
 }
 
 <section class="event-detail-page">
@@ -76,6 +80,11 @@
                         <span class="detail-meta-label">AVAILABILITY</span>
                         <strong>@availableSeats of @Model.Capacity seats left</strong>
                     </div>
+
+                    <div>
+                        <span class="detail-meta-label">TICKET PRICE</span>
+                        <strong>@ticketPrice</strong>
+                    </div>
                 </div>
 
                 <div class="event-detail-description">
@@ -97,6 +106,13 @@
                         <strong>Venue:</strong>
                         @Model.Venue
                     </p>
+
+                    <p>
+                        <strong>Ticket Price:</strong>
+                        <span class="badge @(Model.IsPaid ? "bg-primary" : "bg-success")">
+                            @ticketPrice
+                        </span>
+                    </p>
                 </div>
 
             </div>
@@ -107,6 +123,13 @@
 
                     <span class="section-label">RESERVE YOUR PLACE</span>
                     <h3>Be part of the experience.</h3>
+
+                    <div class="mb-3">
+                        <span class="detail-meta-label">TICKET PRICE</span>
+                        <h4 class="fw-bold @(Model.IsPaid ? "text-primary" : "text-success")">
+                            @ticketPrice
+                        </h4>
+                    </div>
 
                     <div class="booking-availability">
                         <div class="d-flex justify-content-between">

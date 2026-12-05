@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 
 namespace EventManagementSystem.Web.Models
@@ -37,5 +38,10 @@ namespace EventManagementSystem.Web.Models
 
         [MaxLength(500)]
         public string? ImagePath { get; set; }
+
+        // Ticket pricing
+        public bool IsPaid { get; set; } = false;
+
+        public decimal TicketPrice { get; set; } = 0;
     }
 }
